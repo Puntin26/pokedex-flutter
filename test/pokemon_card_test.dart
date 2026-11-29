@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/image_dependencies.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
+
+import 'support/fake_image_store.dart';
 
 Pokemon pokemon({String? imageUrl, bool twoTypes = true}) => Pokemon(
   id: 10001,
@@ -17,6 +21,14 @@ Pokemon pokemon({String? imageUrl, bool twoTypes = true}) => Pokemon(
     if (twoTypes)
       const PokemonTypeSlot(type: PokemonType(id: 4, name: 'poison'), slot: 2),
   ],
+);
+
+// Sin copia local la tarjeta recurre a la red, como antes de la Fase 5.
+Widget scoped(Widget child, [FakeImageStore? store]) => ProviderScope(
+  overrides: [
+    offlineImageStoreProvider.overrideWithValue(store ?? FakeImageStore()),
+  ],
+  child: child,
 );
 
 void main() {
@@ -44,11 +56,13 @@ void main() {
       await server.close(force: true);
     });
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: PokemonCard(
-            pokemon: pokemon(
-              imageUrl: 'http://127.0.0.1:${server.port}/image.gif',
+      scoped(
+        MaterialApp(
+          home: Scaffold(
+            body: PokemonCard(
+              pokemon: pokemon(
+                imageUrl: 'http://127.0.0.1:${server.port}/image.gif',
+              ),
             ),
           ),
         ),
@@ -68,12 +82,38 @@ void main() {
     expect(tester.getSize(find.byType(PokemonCard)), cardSize);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('Con copia local usa el archivo, no la red (OF-08)', (
+    tester,
+  ) async {
+    const url = 'https://example.com/artwork/1.png';
+    final store = FakeImageStore({url: '/datos/images/bulbasaur'});
+    await tester.pumpWidget(
+      scoped(
+        MaterialApp(
+          home: Scaffold(
+            body: PokemonCard(pokemon: pokemon(imageUrl: url)),
+          ),
+        ),
+        store,
+      ),
+    );
+    await tester.pump();
+
+    final image = tester.widget<Image>(find.byType(Image)).image;
+    final file = (image as ResizeImage).imageProvider as FileImage;
+    expect(file.file.path, '/datos/images/bulbasaur');
+    expect(store.requested, [url]);
+    expect(find.bySemanticsLabel('Imagen de bulbasaur'), findsOneWidget);
+  });
+
   testWidgets('Muestra numero nacional, nombre, ambos tipos e imagen ausente', (
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: PokemonCard(pokemon: pokemon())),
+      scoped(
+        MaterialApp(
+          home: Scaffold(body: PokemonCard(pokemon: pokemon())),
+        ),
       ),
     );
     expect(find.text('#1'), findsOneWidget);
@@ -90,10 +130,12 @@ void main() {
   ) async {
     // flutter_test responde HTTP 400, sin hacer solicitudes a Internet.
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: PokemonCard(
-            pokemon: pokemon(imageUrl: 'https://example.com/missing.png'),
+      scoped(
+        MaterialApp(
+          home: Scaffold(
+            body: PokemonCard(
+              pokemon: pokemon(imageUrl: 'https://example.com/missing.png'),
+            ),
           ),
         ),
       ),
@@ -112,12 +154,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: Scaffold(
-            body: ListView(
-              children: [PokemonCard(pokemon: pokemon(twoTypes: false))],
+      scoped(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: ListView(
+                children: [PokemonCard(pokemon: pokemon(twoTypes: false))],
+              ),
             ),
           ),
         ),

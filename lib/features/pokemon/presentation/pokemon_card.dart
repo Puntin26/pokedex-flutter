@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/pokemon.dart';
+import 'pokemon_image.dart';
 
 class PokemonCard extends StatelessWidget {
   const PokemonCard({
@@ -58,27 +59,19 @@ class PokemonCard extends StatelessWidget {
     );
   }
 
-  Widget _image() {
-    final url = pokemon.imageUrl;
-    if (url == null || url.isEmpty) return _missingImage();
-    return Image.network(
-      url,
-      fit: BoxFit.contain,
-      cacheWidth: 176,
-      semanticLabel: 'Imagen de ${pokemon.name}',
-      // El espacio se mantiene estable durante la carga y ante fallos offline.
-      frameBuilder: (context, child, frame, loaded) => frame != null || loaded
-          ? child
-          : const Center(
-              child: Icon(
-                Icons.image_outlined,
-                size: 32,
-                semanticLabel: 'Cargando imagen',
-              ),
-            ),
-      errorBuilder: (context, error, stackTrace) => _missingImage(),
-    );
-  }
+  Widget _image() => PokemonImage(
+    url: pokemon.imageUrl,
+    cacheWidth: 176,
+    semanticLabel: 'Imagen de ${pokemon.name}',
+    placeholder: const Center(
+      child: Icon(
+        Icons.image_outlined,
+        size: 32,
+        semanticLabel: 'Cargando imagen',
+      ),
+    ),
+    fallback: _missingImage(),
+  );
 
   Widget _missingImage() {
     return const Center(

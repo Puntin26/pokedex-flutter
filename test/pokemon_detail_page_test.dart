@@ -247,9 +247,14 @@ void main() {
             .url;
     expect(detailImage(), 'https://example.com/artwork/133.png');
     await tester.tap(inDetail(find.widgetWithText(FilterChip, 'Shiny')));
-    await tester.pump();
+    // La URL nueva busca primero su copia local (Fase 5) antes de pintarse.
+    await app.settle(tester);
     expect(detailImage(), 'https://example.com/artwork/shiny/133.png');
-    expect(find.bySemanticsLabel('Imagen shiny de Eevee'), findsOneWidget);
+    // La red de prueba responde 400; se revisa la etiqueta dada a la imagen.
+    expect(
+      tester.widget<Image>(inDetail(find.byType(Image))).semanticLabel,
+      'Imagen shiny de Eevee',
+    );
   });
 
   testWidgets('Selector de formas cambia a la otra forma (RF-DET-08)', (

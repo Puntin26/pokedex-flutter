@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/app.dart';
 import 'package:pokedex/app/connection_status_provider.dart';
+import 'package:pokedex/app/image_dependencies.dart';
 import 'package:pokedex/app/pokemon_dependencies.dart';
 import 'package:pokedex/core/connectivity/connection_monitor.dart';
 import 'package:pokedex/core/database/app_database.dart';
@@ -16,6 +17,7 @@ import 'package:pokedex/features/pokemon/domain/pokemon_detail_sync.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon_sync.dart';
 
 import 'fake_detail_source.dart';
+import 'fake_image_store.dart';
 
 class IdleSync implements PokemonSync {
   @override
@@ -98,6 +100,7 @@ class AppHarness {
         pokemonDetailSyncProvider.overrideWithValue(
           detailSync ?? NoNetworkDetailSync(),
         ),
+        offlineImageStoreProvider.overrideWithValue(FakeImageStore()),
         ...overrides,
       ],
     );

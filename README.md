@@ -27,6 +27,7 @@ La primera instalacion requiere Internet para descargar dependencias. Si se camb
 - graphql: ejecuta consultas remotas sin conectar los widgets directamente a GraphQL.
 - connectivity_plus: detecta cambios de red, se complementa con una consulta al servicio.
 - share_plus: abre la hoja de compartir del sistema desde el detalle (RF-DET-10). Se eligio porque es el plugin oficial de la comunidad Flutter (Flutter Favorite) para Android e iOS; implementarlo a mano exigiria codigo nativo por plataforma.
+- path_provider: da el directorio de soporte de la app donde se guardan las imagenes para verlas offline (OF-08, PS-08). Es el plugin oficial del equipo de Flutter y ya llegaba como dependencia de drift_flutter; obtener esa ruta a mano exigiria codigo nativo por plataforma.
 - drift_dev y build_runner: generan el codigo de la base. flutter_test y flutter_lints: pruebas y analisis.
 
 Las versiones estan fijadas en `pubspec.lock`.
@@ -76,7 +77,7 @@ El indicador usa texto e icono: Online, Offline o Servicio no disponible, al ini
 
 El monitor solo comprueba el servicio. La sincronizacion ocurre al abrir la app y al reintentar, no automaticamente al reconectar. Online tampoco significa que el catalogo ya este actualizado.
 
-Las imagenes usan la URL guardada y cache en memoria. Si no pueden cargarse, aparece Sin imagen. No se almacenan imagenes en disco para conservarlas tras reiniciar offline.
+Imagenes (PS-08): cada artwork que se muestra en el catalogo o el detalle se descarga una vez y se guarda como archivo en el directorio de soporte de la app (`images/`), registrado en la tabla `image_cache` con su tamano y ultimo uso. Despues se lee del disco, tambien offline y tras reiniciar. El limite es 150 MB; al pasarlo se borran las imagenes usadas hace mas tiempo (LRU), fila y archivo. Si una imagen no esta guardada y no se puede bajar, aparece Sin imagen. Detalle en `Documentacion/ADR-003 - Imagenes offline.md`.
 
 ## Verificacion
 

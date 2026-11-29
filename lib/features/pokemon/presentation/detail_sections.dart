@@ -8,6 +8,7 @@ import '../domain/type_matchups.dart';
 import 'catalog_filter_bar.dart' show generationLabel;
 import 'detail_labels.dart';
 import 'pokemon_detail_providers.dart';
+import 'pokemon_image.dart';
 
 /// Bloque con titulo; el titulo es encabezado para lectores de pantalla.
 class DetailSection extends StatelessWidget {
@@ -67,25 +68,24 @@ class DetailHeader extends StatelessWidget {
             child: SizedBox(
               width: 220,
               height: 220,
-              child: url == null
-                  ? const Center(
-                      child: Icon(Icons.image_not_supported_outlined, size: 48),
-                    )
-                  : Image.network(
-                      url,
-                      key: ValueKey(url),
-                      fit: BoxFit.contain,
-                      cacheWidth: 440,
-                      semanticLabel: showShiny
-                          ? 'Imagen shiny de ${displayName(pokemon.name)}'
-                          : 'Imagen de ${displayName(pokemon.name)}',
-                      errorBuilder: (_, _, _) => const Center(
-                        child: Icon(
-                          Icons.image_not_supported_outlined,
-                          size: 48,
-                        ),
-                      ),
-                    ),
+              child: PokemonImage(
+                key: ValueKey(url),
+                url: url,
+                cacheWidth: 440,
+                semanticLabel: showShiny
+                    ? 'Imagen shiny de ${displayName(pokemon.name)}'
+                    : 'Imagen de ${displayName(pokemon.name)}',
+                placeholder: const Center(
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 48,
+                    semanticLabel: 'Cargando imagen',
+                  ),
+                ),
+                fallback: const Center(
+                  child: Icon(Icons.image_not_supported_outlined, size: 48),
+                ),
+              ),
             ),
           ),
           Text(
