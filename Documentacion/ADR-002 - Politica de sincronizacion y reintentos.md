@@ -32,6 +32,6 @@ El catalogo vive en SQLite (ADR-001), pero la app tiene que actualizarse sola de
 
 La app se actualiza sola y se recupera de caidas breves sin intervencion. A cambio, cada sincronizacion descarga el catalogo entero (unas 14 paginas), tambien la periodica.
 
-Si la conexion cae durante la espera entre reintentos, la espera no se cancela: hace intentos de mas pero no pierde datos. La marca "desactualizado" se recalcula al cambiar la conexion o el catalogo, no con el paso del tiempo. La sincronizacion al abrir el detalle de un Pokemon (OF-20) llega con la Fase 4.
+Si la conexion cae durante la espera entre reintentos, la espera no se cancela: hace intentos de mas pero no pierde datos. La marca "desactualizado" se recalcula al cambiar la conexion o el catalogo, no con el paso del tiempo. La sincronizacion al abrir el detalle de un Pokemon (OF-20) llega con la Fase 4. *(Seguimiento: implementada en `PokemonDetailSyncCoordinator`, con la misma politica de reintentos.)*
 
 Implementacion: [politica de reintentos](<../lib/core/sync/retry_policy.dart>), [scheduler](<../lib/core/sync/sync_scheduler.dart>), [vigencia](<../lib/core/domain/freshness_policy.dart>), [coordinador](<../lib/features/pokemon/data/pokemon_sync_coordinator.dart>) e [indicador](<../lib/app/connection_indicator_state.dart>). Pruebas en `test/retry_policy_test.dart`, `test/sync_scheduler_test.dart`, `test/sync_scheduler_app_test.dart`, `test/pokemon_sync_test.dart`, `test/connection_indicator_test.dart` y `test/api_outage_simulation_test.dart`.

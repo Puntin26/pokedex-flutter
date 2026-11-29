@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/connectivity/connection_monitor.dart';
 import '../core/domain/sync_activity.dart';
+import '../l10n/l10n.dart';
 import 'api_outage_simulation.dart';
 import 'clock_provider.dart';
 import 'connection_indicator_state.dart';
@@ -15,28 +16,33 @@ class ConnectionIndicator extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(connectionIndicatorStateProvider);
     final now = ref.watch(clockProvider)();
+    final l10n = context.l10n;
     final (label, icon) = switch (state.status) {
-      ConnectionStatus.checking => ('Comprobando conexion...', Icons.wifi_find),
-      ConnectionStatus.online => ('Online', Icons.cloud_done_outlined),
-      ConnectionStatus.offline => ('Offline', Icons.wifi_off),
+      ConnectionStatus.checking => (l10n.statusChecking, Icons.wifi_find),
+      ConnectionStatus.online => (l10n.statusOnline, Icons.cloud_done_outlined),
+      ConnectionStatus.offline => (l10n.statusOffline, Icons.wifi_off),
       ConnectionStatus.serviceUnavailable => (
-        'Servicio no disponible',
+        l10n.statusServiceUnavailable,
         Icons.cloud_off_outlined,
       ),
     };
     final activity = switch (state.activity) {
-      SyncActivity.syncing => ('Sincronizando', Icons.sync),
-      SyncActivity.waitingRetry => ('Reintentando', Icons.schedule),
+      SyncActivity.syncing => (l10n.activitySyncing, Icons.sync),
+      SyncActivity.waitingRetry => (l10n.activityRetrying, Icons.schedule),
       SyncActivity.idle || SyncActivity.failed => null,
     };
     final updatedAt = state.updatedAt;
     final detail = updatedAt == null
-        ? 'Sin datos guardados'
-        : '${state.origin == DataOrigin.remote ? 'Datos remotos' : 'Datos locales'}'
-              ' · actualizado ${formatUpdatedAt(updatedAt, now)}'
-              '${state.isStale ? ' · desactualizado' : ''}';
+        ? l10n.noStoredData
+        : [
+            state.origin == DataOrigin.remote
+                ? l10n.dataRemote
+                : l10n.dataLocal,
+            l10n.updatedAt(formatUpdatedAt(updatedAt, now)),
+            if (state.isStale) l10n.staleData,
+          ].join(' · ');
     final simulatingOutage = ref.watch(apiOutageSimulationProvider);
-    const simulationLabel = 'Simulacion: API caida';
+    final simulationLabel = l10n.outageSimulation;
     final theme = Theme.of(context);
     final indicator = Semantics(
       label: [

@@ -96,7 +96,7 @@ void main() {
     ) async {
       await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
       await app.mount(tester);
-      for (final label in ['Catalogo', 'Favoritos', 'Trivia']) {
+      for (final label in ['Catálogo', 'Favoritos', 'Trivia']) {
         expect(
           find.descendant(
             of: find.byType(NavigationBar),
@@ -172,7 +172,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         await app.settle(tester);
-        expect(find.text('Aun no tienes favoritos.'), findsOneWidget);
+        expect(find.text('Aún no tienes favoritos.'), findsOneWidget);
         expect(find.text('bulbasaur quitado de favoritos'), findsOneWidget);
 
         await tester.tap(find.text('Deshacer'));
@@ -184,7 +184,7 @@ void main() {
         expect(restored!.single.createdAt, DateTime.utc(2026, 11, 20));
 
         // El catalogo refleja el estado sin recargar (RF-FAV-04).
-        await openTab(tester, 'Catalogo');
+        await openTab(tester, 'Catálogo');
         expect(
           find.bySemanticsLabel('Quitar bulbasaur de favoritos'),
           findsOneWidget,
@@ -197,8 +197,8 @@ void main() {
     ) async {
       await app.mount(tester);
       await openTab(tester, 'Favoritos');
-      expect(find.text('Aun no tienes favoritos.'), findsOneWidget);
-      await tester.tap(find.text('Ir al catalogo'));
+      expect(find.text('Aún no tienes favoritos.'), findsOneWidget);
+      await tester.tap(find.text('Ir al catálogo'));
       await tester.pumpAndSettle();
       expect(app.container!.read(homeTabProvider), HomeTab.catalog);
     });
@@ -215,7 +215,7 @@ void main() {
       await tester.tap(find.text('Reintentar'));
       await tester.pumpAndSettle();
       await app.settle(tester);
-      expect(find.text('Aun no tienes favoritos.'), findsOneWidget);
+      expect(find.text('Aún no tienes favoritos.'), findsOneWidget);
     });
 
     testWidgets('Los favoritos sobreviven a cerrar y abrir la app', (

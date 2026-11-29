@@ -13,6 +13,8 @@ import 'package:pokedex/core/domain/sync_activity.dart';
 import 'package:pokedex/core/domain/sync_metadata.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_catalog_controller.dart';
 
+import 'support/l10n.dart';
+
 // Estado de conexion manejado a mano por el test.
 class ManualStatus extends ConnectionStatusController {
   ManualStatus(this.initial);
@@ -71,8 +73,8 @@ void main() {
           clockProvider.overrideWithValue(() => now),
           apiOutageSimulationProvider.overrideWith(FakeOutage.new),
         ],
-        child: MaterialApp(
-          home: MediaQuery(
+        child: localizedApp(
+          MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
             child: const Scaffold(body: ConnectionIndicator()),
           ),
@@ -183,14 +185,14 @@ void main() {
     await change(tester, ConnectionStatus.checking);
     await tester.pump(const Duration(seconds: 3));
     expect(find.text('Online'), findsOneWidget);
-    expect(find.text('Comprobando conexion...'), findsNothing);
+    expect(find.text('Comprobando conexión...'), findsNothing);
   });
 
   testWidgets('Al iniciar el primer resultado aparece de inmediato', (
     tester,
   ) async {
     await mount(tester, initial: ConnectionStatus.checking);
-    expect(find.text('Comprobando conexion...'), findsOneWidget);
+    expect(find.text('Comprobando conexión...'), findsOneWidget);
     await change(tester, ConnectionStatus.offline);
     expect(find.text('Offline'), findsOneWidget);
   });
@@ -214,17 +216,17 @@ void main() {
     tester,
   ) async {
     await mount(tester);
-    expect(find.text('Simulacion: API caida'), findsNothing);
+    expect(find.text('Simulación: API caída'), findsNothing);
     await tester.longPress(find.byType(ConnectionIndicator));
     await tester.pump();
-    expect(find.text('Simulacion: API caida'), findsOneWidget);
+    expect(find.text('Simulación: API caída'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp(r'Simulacion: API caida$')),
+      find.bySemanticsLabel(RegExp(r'Simulación: API caída$')),
       findsOneWidget,
     );
     await tester.longPress(find.byType(ConnectionIndicator));
     await tester.pump();
-    expect(find.text('Simulacion: API caida'), findsNothing);
+    expect(find.text('Simulación: API caída'), findsNothing);
   });
 
   testWidgets('Los 4 estados de PA-12 tienen texto, icono y Semantics', (

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/catalog_query.dart';
 import '../domain/pokemon.dart';
 import 'catalog_query_controller.dart';
@@ -55,6 +56,10 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
     final types = ref.watch(catalogTypesProvider).value ?? const [];
     final generations = ref.watch(catalogGenerationsProvider).value ?? const [];
     final abilities = ref.watch(catalogAbilitiesProvider).value ?? const [];
+    final l10n = context.l10n;
+    final directionLabel = query.descending
+        ? l10n.sortDescending
+        : l10n.sortAscending;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -73,13 +78,13 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                 onChanged: controller.updateSearch,
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
-                  labelText: 'Buscar por nombre',
+                  labelText: l10n.searchByName,
                   prefixIcon: const Icon(Icons.search),
                   border: const OutlineInputBorder(),
                   suffixIcon: _search.text.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Borrar busqueda',
+                          tooltip: l10n.clearSearch,
                           icon: const Icon(Icons.clear),
                           onPressed: () {
                             _search.clear();
@@ -97,22 +102,23 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   _Menu<int?>(
                     key: catalogTypeMenuKey,
                     width: menuWidth,
-                    label: 'Tipo',
+                    label: l10n.filterType,
                     value: query.typeId,
                     onChanged: controller.setType,
                     options: [
-                      (null, 'Todos los tipos'),
-                      for (final type in types) (type.id, typeLabel(type)),
+                      (null, l10n.allTypes),
+                      for (final type in types)
+                        (type.id, typeLabel(l10n, type)),
                     ],
                   ),
                   _Menu<int?>(
                     key: catalogGenerationMenuKey,
                     width: menuWidth,
-                    label: 'Generacion',
+                    label: l10n.filterGeneration,
                     value: query.generationId,
                     onChanged: controller.setGeneration,
                     options: [
-                      (null, 'Todas las generaciones'),
+                      (null, l10n.allGenerations),
                       for (final generation in generations)
                         (generation.id, generationLabel(generation)),
                     ],
@@ -126,30 +132,26 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   _Menu<CatalogSort>(
                     key: catalogSortMenuKey,
                     width: menuWidth,
-                    label: 'Ordenar por',
+                    label: l10n.sortBy,
                     value: query.sort,
                     onChanged: (sort) {
                       if (sort != null) controller.setSort(sort);
                     },
-                    options: const [
-                      (CatalogSort.number, 'Numero'),
-                      (CatalogSort.name, 'Nombre'),
-                      (CatalogSort.baseStatTotal, 'Total base'),
+                    options: [
+                      (CatalogSort.number, l10n.sortNumber),
+                      (CatalogSort.name, l10n.sortName),
+                      (CatalogSort.baseStatTotal, l10n.sortBaseTotal),
                     ],
                   ),
                   IconButton(
                     key: catalogDirectionButtonKey,
-                    tooltip: query.descending
-                        ? 'Orden descendente'
-                        : 'Orden ascendente',
+                    tooltip: directionLabel,
                     icon: Icon(
                       query.descending
                           ? Icons.arrow_downward
                           : Icons.arrow_upward,
                       // El tooltip es una pista; el lector necesita la etiqueta.
-                      semanticLabel: query.descending
-                          ? 'Orden descendente'
-                          : 'Orden ascendente',
+                      semanticLabel: directionLabel,
                     ),
                     onPressed: controller.toggleDescending,
                   ),
@@ -224,17 +226,18 @@ class _AbilityFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = selectedId;
+    final l10n = context.l10n;
     if (id != null) {
       final selected = abilities.where((ability) => ability.id == id);
       final name = selected.isEmpty
-          ? 'seleccionada'
+          ? l10n.abilitySelected
           : abilityLabel(selected.first);
       return ConstrainedBox(
         constraints: BoxConstraints(maxWidth: width),
         child: InputChip(
-          label: Text('Habilidad: $name', overflow: TextOverflow.ellipsis),
+          label: Text(l10n.abilityChip(name), overflow: TextOverflow.ellipsis),
           onDeleted: () => onChanged(null),
-          deleteButtonTooltipMessage: 'Quitar filtro de habilidad',
+          deleteButtonTooltipMessage: l10n.removeAbilityFilter,
         ),
       );
     }
@@ -256,10 +259,10 @@ class _AbilityFilter extends StatelessWidget {
               key: catalogAbilityFieldKey,
               controller: controller,
               focusNode: focusNode,
-              decoration: const InputDecoration(
-                labelText: 'Habilidad',
-                prefixIcon: Icon(Icons.auto_awesome),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.filterAbility,
+                prefixIcon: const Icon(Icons.auto_awesome),
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -272,8 +275,9 @@ class _AbilityFilter extends StatelessWidget {
 String abilityLabel(Ability ability) =>
     _capitalize(ability.name.replaceAll('-', ' '));
 
-/// "grass" -> "Grass". Las traducciones llegan con i18n (Fase 6).
-String typeLabel(PokemonType type) => _capitalize(type.name);
+/// "grass" -> "Planta" / "Grass"; un tipo nuevo se muestra con su nombre.
+String typeLabel(AppLocalizations l10n, PokemonType type) =>
+    _capitalize(l10n.typeName(type.name));
 
 /// "generation-ii" + "johto" -> "Gen II · Johto".
 String generationLabel(Generation generation) {

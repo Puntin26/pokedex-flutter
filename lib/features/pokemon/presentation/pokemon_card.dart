@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
+import 'pokemon_image.dart';
+import 'type_chip.dart';
 
 class PokemonCard extends StatelessWidget {
   const PokemonCard({
@@ -20,7 +23,8 @@ class PokemonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = SizedBox(width: 88, height: 88, child: _image());
+    final l10n = context.l10n;
+    final image = SizedBox(width: 88, height: 88, child: _image(l10n));
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -44,7 +48,7 @@ class PokemonCard extends StatelessWidget {
                       spacing: 6,
                       children: [
                         for (final type in pokemon.types)
-                          Chip(label: Text(type.type.name)),
+                          TypeChip(type: type.type),
                       ],
                     ),
                   ],
@@ -58,37 +62,29 @@ class PokemonCard extends StatelessWidget {
     );
   }
 
-  Widget _image() {
-    final url = pokemon.imageUrl;
-    if (url == null || url.isEmpty) return _missingImage();
-    return Image.network(
-      url,
-      fit: BoxFit.contain,
-      cacheWidth: 176,
-      semanticLabel: 'Imagen de ${pokemon.name}',
-      // El espacio se mantiene estable durante la carga y ante fallos offline.
-      frameBuilder: (context, child, frame, loaded) => frame != null || loaded
-          ? child
-          : const Center(
-              child: Icon(
-                Icons.image_outlined,
-                size: 32,
-                semanticLabel: 'Cargando imagen',
-              ),
-            ),
-      errorBuilder: (context, error, stackTrace) => _missingImage(),
-    );
-  }
+  Widget _image(AppLocalizations l10n) => PokemonImage(
+    url: pokemon.imageUrl,
+    cacheWidth: 176,
+    semanticLabel: l10n.imageOf(pokemon.name),
+    placeholder: Center(
+      child: Icon(
+        Icons.image_outlined,
+        size: 32,
+        semanticLabel: l10n.loadingImage,
+      ),
+    ),
+    fallback: _missingImage(l10n),
+  );
 
-  Widget _missingImage() {
-    return const Center(
+  Widget _missingImage(AppLocalizations l10n) {
+    return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.image_not_supported_outlined, size: 32),
-            Text('Sin imagen'),
+            const Icon(Icons.image_not_supported_outlined, size: 32),
+            Text(l10n.missingImage),
           ],
         ),
       ),

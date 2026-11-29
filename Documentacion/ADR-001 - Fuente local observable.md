@@ -22,6 +22,6 @@ Los registros se actualizan por ID mediante upsert. La sincronizacion conserva f
 
 El catalogo persiste y la UI recibe cada pagina confirmada sin esperar toda la descarga. Las transacciones evitan guardar paginas a medias. A cambio, hay que mantener mapeos, codigo generado y migraciones.
 
-El bloqueo solo cubre la instancia compartida. La paginacion por offset no garantiza una version fija del servidor. Reconexion automatica, backoff y almacenamiento de imagenes siguen pendientes.
+El bloqueo solo cubre la instancia compartida. La paginacion por offset no garantiza una version fija del servidor. Reconexion automatica, backoff y almacenamiento de imagenes siguen pendientes. *(Seguimiento: resueltos en [ADR-002](<ADR-002 - Politica de sincronizacion y reintentos.md>) y [ADR-003](<ADR-003 - Imagenes offline.md>).)*
 
 La implementacion se puede revisar en el [coordinador](<../lib/features/pokemon/data/pokemon_sync_coordinator.dart>) y el [repositorio local](<../lib/features/pokemon/data/local_pokemon_repository.dart>). Se verificaron 69 pruebas y el reinicio offline del catalogo en Android. Para el proyecto final se agregara un segundo ADR.

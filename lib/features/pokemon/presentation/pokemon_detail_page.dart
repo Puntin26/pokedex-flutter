@@ -3,10 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/share_provider.dart';
 import '../../../core/domain/sync_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
+import '../../../app/theme.dart';
 import 'detail_labels.dart';
 import 'detail_sections.dart';
+import 'pokemon_card_page.dart';
+import 'responsive.dart';
 import 'pokemon_detail_providers.dart';
 
 /// Acciones que compone quien abre el detalle (el corazon de favoritos): asi
@@ -62,85 +66,109 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     final detail = ref.watch(pokemonDetailProvider(widget.pokemonId));
     final sync = ref.watch(detailSyncControllerProvider(widget.pokemonId));
     final pokemon = detail.value?.pokemon;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(pokemon == null ? 'Pokemon' : displayName(pokemon.name)),
-        actions: [
-          if (pokemon != null) ...[
-            IconButton(
-              tooltip: 'Compartir',
-              icon: const Icon(Icons.share),
-              onPressed: () => ref.read(shareTextProvider)(shareText(pokemon)),
-            ),
-            ?widget.action?.call(pokemon),
-          ],
-        ],
-      ),
-      body: SafeArea(
-        child: switch (detail) {
-          AsyncData(value: final PokemonDetail value) => _content(value, sync),
-          AsyncData() => _notStored(sync),
-          AsyncError() => _message(
-            'No se pudo leer el detalle guardado.',
-            onRetry: () =>
-                ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
+    final l10n = context.l10n;
+    // El detalle toma el color del tipo principal del Pokemon (RF-CAT-07).
+    return Theme(
+      data: pokemonTheme(Theme.of(context), [
+        for (final slot in pokemon?.types ?? const <PokemonTypeSlot>[])
+          slot.type.name,
+      ]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            pokemon == null
+                ? l10n.pokemonFallbackTitle
+                : displayName(pokemon.name),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+          actions: [
+            if (detail.value case final PokemonDetail value) ...[
+              IconButton(
+                tooltip: l10n.pokemonCardOpen,
+                icon: const Icon(Icons.style),
+                onPressed: () =>
+                    Navigator.of(context).push(pokemonCardRoute(value)),
+              ),
+              IconButton(
+                tooltip: l10n.share,
+                icon: const Icon(Icons.share),
+                onPressed: () =>
+                    ref.read(shareTextProvider)(shareText(l10n, value.pokemon)),
+              ),
+              ?widget.action?.call(value.pokemon),
+            ],
+          ],
+        ),
+        body: SafeArea(
+          child: switch (detail) {
+            AsyncData(value: final PokemonDetail value) => _content(
+              value,
+              sync,
+            ),
+            AsyncData() => _notStored(sync),
+            AsyncError() => _message(
+              l10n.detailReadError,
+              onRetry: () =>
+                  ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
+            ),
+            _ => const Center(child: CircularProgressIndicator()),
+          },
+        ),
       ),
     );
   }
 
   Widget _content(PokemonDetail detail, AsyncValue<void> sync) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: DetailHeader(
-            detail: detail,
-            heroTag: widget.heroTag,
-            showShiny: _showShiny,
-            onToggleShiny: () => setState(() => _showShiny = !_showShiny),
-            onSelectForm: (form) => _open(form.id, replace: true),
+    return ReadableWidth(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: DetailHeader(
+              detail: detail,
+              heroTag: widget.heroTag,
+              showShiny: _showShiny,
+              onToggleShiny: () => setState(() => _showShiny = !_showShiny),
+              onSelectForm: (form) => _open(form.id, replace: true),
+            ),
           ),
-        ),
-        SliverToBoxAdapter(child: _syncNotice(detail, sync)),
-        SliverToBoxAdapter(child: StatsSection(detail: detail)),
-        SliverToBoxAdapter(
-          child: AbilitiesSection(abilities: detail.abilities),
-        ),
-        SliverToBoxAdapter(child: MatchupsSection(pokemon: detail.pokemon)),
-        SliverToBoxAdapter(
-          child: EvolutionSection(detail: detail, onOpen: _open),
-        ),
-        SliverToBoxAdapter(child: MetadataSection(detail: detail)),
-        MovesSliver(detail: detail),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ],
+          SliverToBoxAdapter(child: _syncNotice(detail, sync)),
+          SliverToBoxAdapter(child: StatsSection(detail: detail)),
+          SliverToBoxAdapter(
+            child: AbilitiesSection(abilities: detail.abilities),
+          ),
+          SliverToBoxAdapter(child: MatchupsSection(pokemon: detail.pokemon)),
+          SliverToBoxAdapter(
+            child: EvolutionSection(detail: detail, onOpen: _open),
+          ),
+          SliverToBoxAdapter(child: MetadataSection(detail: detail)),
+          MovesSliver(detail: detail),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        ],
+      ),
     );
   }
 
   // Estado de la descarga sin tapar lo que ya se ve (IND-07).
   Widget _syncNotice(PokemonDetail detail, AsyncValue<void> sync) {
+    final l10n = context.l10n;
     if (sync.isLoading && !detail.hasFullDetail) {
-      return const Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Row(
           children: [
-            SizedBox.square(
+            const SizedBox.square(
               dimension: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 12),
-            Expanded(child: Text('Descargando el detalle completo...')),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l10n.detailDownloading)),
           ],
         ),
       );
     }
     if (!sync.hasError) return const SizedBox.shrink();
     final text = detail.hasFullDetail
-        ? 'No se pudo actualizar; se muestran los datos guardados.'
-        : 'Sin el detalle completo: ${_failureText(sync.error)} '
-              'Se muestran los datos del catalogo.';
+        ? l10n.detailUpdateFailed
+        : l10n.detailMissingFull(_failureText(sync.error));
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -148,7 +176,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           const Icon(Icons.info_outline, size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
-          TextButton(onPressed: _retry, child: const Text('Reintentar')),
+          TextButton(onPressed: _retry, child: Text(l10n.retry)),
         ],
       ),
     );
@@ -157,19 +185,19 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   // Ni siquiera el catalogo lo tiene (PA-02 sin conexion o con error).
   Widget _notStored(AsyncValue<void> sync) {
     if (sync.isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Descargando datos del Pokemon...'),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(context.l10n.detailDownloadingPokemon),
           ],
         ),
       );
     }
     return _message(
-      'Este Pokemon aun no esta guardado. ${_failureText(sync.error)}',
+      context.l10n.detailNotStored(_failureText(sync.error)),
       onRetry: _retry,
     );
   }
@@ -182,7 +210,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(text, textAlign: TextAlign.center),
-            TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ),
       ),
@@ -191,8 +219,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
   String _failureText(Object? error) => switch (error) {
     SyncFailure(kind: SyncFailureKind.network) =>
-      'Conectate a Internet para descargarlo.',
-    SyncFailure(:final message) => message,
-    _ => 'No se pudo descargar.',
+      context.l10n.connectToDownload,
+    _ => failureMessage(context.l10n, error),
   };
 }

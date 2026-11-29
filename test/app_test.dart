@@ -21,6 +21,7 @@ import 'package:pokedex/features/pokemon/presentation/pokemon_catalog_controller
 import 'package:pokedex/features/pokemon/presentation/pokemon_catalog_state.dart';
 
 import 'support/catalog_response.dart';
+import 'support/l10n.dart';
 
 class ControlledRemote implements RemotePokemonSource {
   Future<Map<String, dynamic>> Function(int limit, int offset) respond = (
@@ -123,6 +124,7 @@ void main() {
         ),
       ],
     );
+    useLocale(tester);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container!,
@@ -157,8 +159,8 @@ void main() {
     final response = Completer<Map<String, dynamic>>();
     remote.respond = (limit, offset) => response.future;
     await mount(tester);
-    expect(find.text('Pokedex'), findsOneWidget);
-    expect(find.text('Cargando catalogo...'), findsOneWidget);
+    expect(find.text('Pokédex'), findsOneWidget);
+    expect(find.text('Cargando catálogo...'), findsOneWidget);
     await pumpUntil(tester, () => remote.offsets.isNotEmpty);
     expect(
       container!.read(pokemonCatalogStateProvider).status,
@@ -167,7 +169,7 @@ void main() {
     response.complete(catalogResponse([], total: 0));
     await pumpUntil(
       tester,
-      () => find.text('No hay Pokemon guardados.').evaluate().isNotEmpty,
+      () => find.text('No hay Pokémon guardados.').evaluate().isNotEmpty,
     );
     expect(
       container!.read(pokemonCatalogStateProvider).status,
@@ -188,7 +190,7 @@ void main() {
         () => find.text('pokemon-1').evaluate().isNotEmpty,
       );
       expect(find.text('#1'), findsOneWidget);
-      expect(find.text('Actualizando catalogo...'), findsOneWidget);
+      expect(find.text('Actualizando catálogo...'), findsOneWidget);
       expect(
         container!.read(pokemonCatalogStateProvider).status,
         PokemonCatalogStatus.data,
@@ -198,7 +200,7 @@ void main() {
       );
       await pumpUntil(
         tester,
-        () => find.text('Sin conexion.').evaluate().isNotEmpty,
+        () => find.text('Sin conexión a Internet.').evaluate().isNotEmpty,
       );
       expect(find.text('pokemon-1'), findsOneWidget);
       expect(find.text('pokemon-2'), findsOneWidget);
@@ -227,7 +229,7 @@ void main() {
       );
       expect(container!.read(localCatalogProvider).value, hasLength(30));
       expect(container!.read(catalogMetadataProvider).value!.nextOffset, 30);
-      expect(find.text('Actualizando catalogo...'), findsOneWidget);
+      expect(find.text('Actualizando catálogo...'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('pokemon-30'),
         400,
@@ -249,6 +251,7 @@ void main() {
       expect(find.text('Offline'), findsOneWidget);
       navigator.pop();
       await tester.pumpAndSettle();
+      useLocale(tester);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container!,
@@ -278,7 +281,10 @@ void main() {
     await mount(tester);
     await pumpUntil(
       tester,
-      () => find.text('Tiempo de espera agotado.').evaluate().isNotEmpty,
+      () => find
+          .text('PokeAPI tardó demasiado en responder.')
+          .evaluate()
+          .isNotEmpty,
     );
     expect(
       container!.read(pokemonCatalogStateProvider).status,
@@ -288,7 +294,7 @@ void main() {
     remote.respond = (limit, offset) => response.future;
     await tester.tap(find.text('Reintentar'));
     await pumpUntil(tester, () => remote.offsets.length == 2);
-    expect(find.text('Cargando catalogo...'), findsOneWidget);
+    expect(find.text('Cargando catálogo...'), findsOneWidget);
     response.complete(catalogResponse([catalogRow(1)], total: 1));
     await pumpUntil(
       tester,
@@ -312,7 +318,7 @@ void main() {
     await mount(tester);
     await pumpUntil(
       tester,
-      () => find.text('Sin conexion.').evaluate().isNotEmpty,
+      () => find.text('Sin conexión a Internet.').evaluate().isNotEmpty,
     );
     final response = Completer<Map<String, dynamic>>();
     remote.respond = (limit, offset) => response.future;
@@ -413,7 +419,7 @@ void main() {
       tester,
       () =>
           find
-              .text('No se pudo leer el catalogo local.')
+              .text('No se pudo leer el catálogo local.')
               .evaluate()
               .isNotEmpty &&
           !container!.read(pokemonCatalogStateProvider).isSyncing,
@@ -437,7 +443,7 @@ void main() {
       await pumpUntil(
         tester,
         () => find
-            .text('No se pudo leer o guardar el catalogo local.')
+            .text('No se pudieron leer o guardar los datos locales.')
             .evaluate()
             .isNotEmpty,
       );

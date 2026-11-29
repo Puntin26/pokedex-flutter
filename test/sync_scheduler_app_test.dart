@@ -13,6 +13,7 @@ import 'package:pokedex/features/pokemon/data/pokemon_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/data/remote_pokemon_source.dart';
 
 import 'support/catalog_response.dart';
+import 'support/l10n.dart';
 
 class CountingRemote implements RemotePokemonSource {
   final offsets = <int>[];
@@ -67,6 +68,8 @@ void main() {
         await tester.pump();
       }
     }
+
+    useLocale(tester);
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

@@ -21,6 +21,7 @@ import 'package:pokedex/features/pokemon/presentation/catalog_filter_bar.dart';
 import 'package:pokedex/features/pokemon/presentation/catalog_query_controller.dart';
 
 import 'support/fake_settings.dart';
+import 'support/l10n.dart';
 
 class IdleSync implements PokemonSync {
   @override
@@ -213,6 +214,7 @@ void main() {
           ),
         ],
       );
+      useLocale(tester);
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container!,
@@ -252,7 +254,7 @@ void main() {
       await settle(tester);
       expect(visibleNames(tester), ['chikorita']);
 
-      await tester.tap(find.byTooltip('Borrar busqueda'));
+      await tester.tap(find.byTooltip('Borrar búsqueda'));
       await tester.pump();
       await settle(tester);
       expect(visibleNames(tester), hasLength(4));
@@ -264,7 +266,7 @@ void main() {
       await seed(tester);
       await mount(tester);
 
-      await choose(tester, catalogTypeMenuKey, 'Grass');
+      await choose(tester, catalogTypeMenuKey, 'Planta');
       expect(visibleNames(tester), ['bulbasaur', 'chikorita']);
 
       await choose(tester, catalogGenerationMenuKey, 'Gen II · Johto');
@@ -300,10 +302,10 @@ void main() {
       await tester.pump(searchDebounce);
       await settle(tester);
       expect(
-        find.text('Ningun Pokemon coincide con la busqueda o los filtros.'),
+        find.text('Ningún Pokémon coincide con la búsqueda o los filtros.'),
         findsOneWidget,
       );
-      expect(find.text('No hay Pokemon guardados.'), findsNothing);
+      expect(find.text('No hay Pokémon guardados.'), findsNothing);
 
       await tester.tap(find.text('Limpiar filtros'));
       await tester.pump();
@@ -324,7 +326,7 @@ void main() {
       await seed(tester, downloaded: 4, total: 1302);
       await mount(tester);
       expect(
-        find.textContaining('Catalogo parcial: 4 de 1302'),
+        find.textContaining('Catálogo parcial: 4 de 1302'),
         findsOneWidget,
       );
     });
@@ -332,7 +334,7 @@ void main() {
     testWidgets('No muestra el aviso con el catalogo completo', (tester) async {
       await seed(tester);
       await mount(tester);
-      expect(find.textContaining('Catalogo parcial'), findsNothing);
+      expect(find.textContaining('Catálogo parcial'), findsNothing);
     });
 
     testWidgets('Texto al 200 % en pantalla estrecha no desborda', (
@@ -370,7 +372,14 @@ void main() {
             .text,
         'i',
       );
-      expect(find.text('Grass'), findsOneWidget);
+      // La tarjeta tambien dice "Planta"; se mira el menu de tipo.
+      expect(
+        find.descendant(
+          of: find.byKey(catalogTypeMenuKey),
+          matching: find.text('Planta'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Nombre'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('Orden descendente')),
@@ -383,7 +392,7 @@ void main() {
     ) async {
       await seed(tester);
       await mount(tester);
-      await choose(tester, catalogTypeMenuKey, 'Fire');
+      await choose(tester, catalogTypeMenuKey, 'Fuego');
       final saved = await tester.runAsync(
         () => LocalSettingsRepository(database).read(catalogQuerySettingKey),
       );

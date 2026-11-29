@@ -1,0 +1,482 @@
+{
+  "@@locale": "es",
+  "appTitle": "Pokédex",
+  "navCatalog": "Catálogo",
+  "navFavorites": "Favoritos",
+  "navTrivia": "Trivia",
+  "languageMenu": "Idioma",
+  "languageSystem": "Idioma del sistema",
+  "languageSpanish": "Español",
+  "languageEnglish": "English",
+  "statusChecking": "Comprobando conexión...",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "statusServiceUnavailable": "Servicio no disponible",
+  "activitySyncing": "Sincronizando",
+  "activityRetrying": "Reintentando",
+  "noStoredData": "Sin datos guardados",
+  "dataRemote": "Datos remotos",
+  "dataLocal": "Datos locales",
+  "updatedAt": "actualizado {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staleData": "desactualizado",
+  "outageSimulation": "Simulación: API caída",
+  "retry": "Reintentar",
+  "catalogUpdating": "Actualizando catálogo...",
+  "catalogLoading": "Cargando catálogo...",
+  "catalogEmpty": "No hay Pokémon guardados.",
+  "catalogNoResults": "Ningún Pokémon coincide con la búsqueda o los filtros.",
+  "clearFilters": "Limpiar filtros",
+  "catalogPartial": "Catálogo parcial: {downloaded} de {total} Pokémon descargados. La búsqueda puede no mostrar todos.",
+  "@catalogPartial": {
+    "placeholders": {
+      "downloaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogReadError": "No se pudo leer el catálogo local.",
+  "catalogSyncError": "No se pudo actualizar el catálogo.",
+  "searchByName": "Buscar por nombre",
+  "clearSearch": "Borrar búsqueda",
+  "filterType": "Tipo",
+  "allTypes": "Todos los tipos",
+  "filterGeneration": "Generación",
+  "allGenerations": "Todas las generaciones",
+  "sortBy": "Ordenar por",
+  "sortNumber": "Número",
+  "sortName": "Nombre",
+  "sortBaseTotal": "Total base",
+  "sortDescending": "Orden descendente",
+  "sortAscending": "Orden ascendente",
+  "filterAbility": "Habilidad",
+  "abilityChip": "Habilidad: {name}",
+  "@abilityChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "abilitySelected": "seleccionada",
+  "removeAbilityFilter": "Quitar filtro de habilidad",
+  "missingImage": "Sin imagen",
+  "loadingImage": "Cargando imagen",
+  "imageOf": "Imagen de {name}",
+  "@imageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shinyImageOf": "Imagen shiny de {name}",
+  "@shinyImageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesReadError": "No se pudieron leer los favoritos.",
+  "favoritesLoading": "Cargando favoritos...",
+  "favoriteRemoved": "{name} quitado de favoritos",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Deshacer",
+  "favoritesEmpty": "Aún no tienes favoritos.",
+  "favoritesEmptyHint": "Toca el corazón de un Pokémon en el catálogo para guardarlo aquí.",
+  "goToCatalog": "Ir al catálogo",
+  "removeFavorite": "Quitar {name} de favoritos",
+  "@removeFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addFavorite": "Agregar {name} a favoritos",
+  "@addFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pokemonFallbackTitle": "Pokémon",
+  "share": "Compartir",
+  "detailReadError": "No se pudo leer el detalle guardado.",
+  "detailDownloading": "Descargando el detalle completo...",
+  "detailUpdateFailed": "No se pudo actualizar; se muestran los datos guardados.",
+  "detailMissingFull": "Sin el detalle completo: {reason} Se muestran los datos del catálogo.",
+  "@detailMissingFull": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDownloadingPokemon": "Descargando datos del Pokémon...",
+  "detailNotStored": "Este Pokémon aún no está guardado. {reason}",
+  "@detailNotStored": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "connectToDownload": "Conéctate a Internet para descargarlo.",
+  "shiny": "Shiny",
+  "showNormal": "Ver versión normal",
+  "showShiny": "Ver versión shiny",
+  "forms": "Formas",
+  "baseStats": "Estadísticas base",
+  "shownAfterDetail": "Se muestran al descargar el detalle.",
+  "statSemantics": "{stat}: {value}, {percent} por ciento",
+  "@statSemantics": {
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statTotal": "Total: {total}",
+  "@statTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "abilities": "Habilidades",
+  "noAbilities": "Sin habilidades registradas.",
+  "hiddenAbility": "Oculta",
+  "matchups": "Debilidades y resistencias",
+  "shownAfterTypeChart": "Se muestran al descargar la tabla de tipos.",
+  "evolutions": "Evoluciones",
+  "noEvolution": "No evoluciona",
+  "notStored": "No está guardado",
+  "openDetail": "Abrir detalle",
+  "facts": "Datos",
+  "height": "Altura",
+  "weight": "Peso",
+  "eggGroups": "Grupos huevo",
+  "none": "Ninguno",
+  "games": "Juegos",
+  "moves": "Movimientos",
+  "allMethods": "Todos",
+  "moveSortLevel": "Orden: nivel",
+  "moveSortName": "Orden: nombre",
+  "noMoves": "Sin movimientos para este filtro.",
+  "moveLevel": "Nivel {level}",
+  "@moveLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "movePower": "Poder {power}",
+  "@movePower": {
+    "placeholders": {
+      "power": {
+        "type": "int"
+      }
+    }
+  },
+  "moveAccuracy": "Precisión {accuracy}",
+  "@moveAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "statHp": "PS",
+  "statAttack": "Ataque",
+  "statDefense": "Defensa",
+  "statSpecialAttack": "At. esp.",
+  "statSpecialDefense": "Def. esp.",
+  "statSpeed": "Velocidad",
+  "methodLevelUp": "Nivel",
+  "methodMachine": "MT",
+  "methodTutor": "Tutor",
+  "methodEgg": "Huevo",
+  "evolutionLevel": "Nivel {level}",
+  "@evolutionLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "evolutionFriendship": "Amistad {value}",
+  "@evolutionFriendship": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "evolutionLevelUp": "Subir de nivel",
+  "evolutionUseItem": "Usar {item}",
+  "@evolutionUseItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionItem": "objeto",
+  "evolutionTrade": "Intercambio",
+  "evolutionTradeWith": "Intercambio con {item}",
+  "@evolutionTradeWith": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionDay": "de día",
+  "evolutionNight": "de noche",
+  "shareTypes": "Tipo: {types}",
+  "@shareTypes": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBaseTotal": "Total base: {total}",
+  "@shareBaseTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSource": "Datos de PokeAPI (pokeapi.co)",
+  "failureTimeout": "PokeAPI tardó demasiado en responder.",
+  "failureNetwork": "Sin conexión a Internet.",
+  "failureServiceUnavailable": "PokeAPI no está disponible por ahora.",
+  "failureRateLimited": "Demasiadas solicitudes a PokeAPI; inténtalo más tarde.",
+  "failureInvalidResponse": "PokeAPI respondió datos que no se pudieron leer.",
+  "failureStorage": "No se pudieron leer o guardar los datos locales.",
+  "failureUnknown": "No se pudo descargar.",
+  "triviaTitle": "Trivia",
+  "typeName": "{type, select, normal{Normal} fighting{Lucha} flying{Volador} poison{Veneno} ground{Tierra} rock{Roca} bug{Bicho} ghost{Fantasma} steel{Acero} fire{Fuego} water{Agua} grass{Planta} electric{Eléctrico} psychic{Psíquico} ice{Hielo} dragon{Dragón} dark{Siniestro} fairy{Hada} stellar{Astral} unknown{Desconocido} shadow{Oscuro} other{{type}}}",
+  "@typeName": {
+    "description": "Nombre visible de un tipo de PokeAPI; otros se muestran tal cual.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "triviaIntro": "Adivina el Pokémon por su silueta. Tienes 15 segundos por pregunta.",
+  "triviaPlay": "Jugar",
+  "triviaNotEnough": "Para jugar sin conexión hacen falta {required} Pokémon con imagen guardada y hay {available}. Se guardan al verlos en el catálogo.",
+  "@triviaNotEnough": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaLoadError": "No se pudieron leer los Pokémon guardados.",
+  "triviaQuestionProgress": "Pregunta {current} de {total}",
+  "@triviaQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaScore": "Puntos: {points}",
+  "@triviaScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSecondsLeft": "{seconds} s",
+  "@triviaSecondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSecondsLeftSemantics": "Quedan {seconds} segundos",
+  "@triviaSecondsLeftSemantics": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSilhouette": "Silueta de un Pokémon misterioso",
+  "triviaCorrect": "¡Correcto! +{points} puntos",
+  "@triviaCorrect": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaWrong": "Incorrecto. Era {name}.",
+  "@triviaWrong": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "triviaTimeUp": "Se acabó el tiempo. Era {name}.",
+  "@triviaTimeUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "triviaCorrectOption": "Respuesta correcta",
+  "triviaWrongOption": "Tu respuesta",
+  "triviaNext": "Siguiente",
+  "triviaSeeResult": "Ver resultado",
+  "triviaFinished": "¡Partida terminada!",
+  "triviaFinalScore": "{points} puntos",
+  "@triviaFinalScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaCorrectCount": "Aciertos: {correct} de {total}",
+  "@triviaCorrectCount": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaPlayAgain": "Jugar otra vez",
+  "triviaRanking": "Ranking local",
+  "triviaRankingEmpty": "Aún no hay partidas guardadas.",
+  "triviaRankingError": "No se pudo leer el ranking.",
+  "triviaSaveError": "No se pudo guardar el resultado en el ranking.",
+  "triviaNewResult": "Nueva",
+  "achievementsTitle": "Logros ({unlocked} de {total})",
+  "@achievementsTitle": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementUnlockedBanner": "¡Logro desbloqueado!",
+  "achievementLocked": "Bloqueado",
+  "achievementUnlockedOn": "Desbloqueado el {date}",
+  "@achievementUnlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementFirstGame": "Primera partida",
+  "achievementFirstGameHint": "Termina tu primera partida.",
+  "achievementTenGames": "Entrenador constante",
+  "achievementTenGamesHint": "Termina {count} partidas.",
+  "@achievementTenGamesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementFiftyGames": "Maestro de la trivia",
+  "achievementFiftyGamesHint": "Termina {count} partidas.",
+  "@achievementFiftyGamesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementScore100": "Cien puntos",
+  "achievementScore100Hint": "Consigue {points} puntos o más en una partida.",
+  "@achievementScore100Hint": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementPerfectGame": "Partida perfecta",
+  "achievementPerfectGameHint": "Acierta {count} preguntas seguidas.",
+  "@achievementPerfectGameHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pokemonCardTitle": "Pokémon Card",
+  "pokemonCardOpen": "Crear Pokémon Card",
+  "pokemonCardShare": "Compartir imagen",
+  "pokemonCardError": "No se pudo crear la imagen.",
+  "pokemonCardSemantics": "Pokémon Card de {name}: {types}. {details}",
+  "@pokemonCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "types": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "pokemonCardFooter": "Pokédex · datos de PokeAPI",
+  "themeMenu": "Tema",
+  "themeSystem": "Tema del sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro"
+}

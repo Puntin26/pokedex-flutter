@@ -1,7 +1,9 @@
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
+import 'catalog_filter_bar.dart' show typeLabel;
 
-// Textos visibles del detalle. Pasaran a los .arb con i18n (Fase 6).
+// Formatos del detalle; los textos salen de los .arb (es/en).
 
 /// "rattata-alola" -> "Rattata alola".
 String displayName(String name) {
@@ -9,17 +11,16 @@ String displayName(String name) {
   return words.isEmpty ? words : words[0].toUpperCase() + words.substring(1);
 }
 
-const _statLabels = {
-  'hp': 'PS',
-  'attack': 'Ataque',
-  'defense': 'Defensa',
-  'special-attack': 'At. esp.',
-  'special-defense': 'Def. esp.',
-  'speed': 'Velocidad',
-};
-
-String statLabel(PokemonStat stat) =>
-    _statLabels[stat.name] ?? displayName(stat.name);
+String statLabel(AppLocalizations l10n, PokemonStat stat) =>
+    switch (stat.name) {
+      'hp' => l10n.statHp,
+      'attack' => l10n.statAttack,
+      'defense' => l10n.statDefense,
+      'special-attack' => l10n.statSpecialAttack,
+      'special-defense' => l10n.statSpecialDefense,
+      'speed' => l10n.statSpeed,
+      _ => displayName(stat.name),
+    };
 
 /// La base mas alta posible en los juegos; el porcentaje se calcula sobre ella.
 const maxBaseStat = 255;
@@ -28,41 +29,47 @@ int statPercent(PokemonStat stat) =>
     (stat.baseValue * 100 / maxBaseStat).round();
 
 /// Filtros de movimientos de RF-DET-05, en el orden de los chips.
-const learnMethodLabels = {
-  'level-up': 'Nivel',
-  'machine': 'MT',
-  'tutor': 'Tutor',
-  'egg': 'Huevo',
-};
+const learnMethods = ['level-up', 'machine', 'tutor', 'egg'];
+
+String learnMethodLabel(AppLocalizations l10n, String method) =>
+    switch (method) {
+      'level-up' => l10n.methodLevelUp,
+      'machine' => l10n.methodMachine,
+      'tutor' => l10n.methodTutor,
+      'egg' => l10n.methodEgg,
+      _ => displayName(method),
+    };
 
 /// Trigger principal legible (RF-DET-04): nivel, objeto, intercambio, amistad, hora.
-String evolutionTrigger(EvolutionStep step) {
+String evolutionTrigger(AppLocalizations l10n, EvolutionStep step) {
   final parts = <String>[];
   switch (step.trigger) {
     case 'level-up':
       if (step.minLevel != null) {
-        parts.add('Nivel ${step.minLevel}');
+        parts.add(l10n.evolutionLevel(step.minLevel!));
       } else if (step.minHappiness != null) {
-        parts.add('Amistad ${step.minHappiness}');
+        parts.add(l10n.evolutionFriendship(step.minHappiness!));
       } else {
-        parts.add('Subir de nivel');
+        parts.add(l10n.evolutionLevelUp);
       }
     case 'use-item':
-      parts.add('Usar ${displayName(step.itemName ?? 'objeto')}');
+      parts.add(
+        l10n.evolutionUseItem(displayName(step.itemName ?? l10n.evolutionItem)),
+      );
     case 'trade':
       parts.add(
         step.itemName == null
-            ? 'Intercambio'
-            : 'Intercambio con ${displayName(step.itemName!)}',
+            ? l10n.evolutionTrade
+            : l10n.evolutionTradeWith(displayName(step.itemName!)),
       );
     default:
       parts.add(displayName(step.trigger));
   }
   switch (step.timeOfDay) {
     case 'day':
-      parts.add('de dia');
+      parts.add(l10n.evolutionDay);
     case 'night':
-      parts.add('de noche');
+      parts.add(l10n.evolutionNight);
     case final String other:
       parts.add(other);
     case null:
@@ -86,13 +93,14 @@ String multiplierLabel(double multiplier) => switch (multiplier) {
   _ => 'x0',
 };
 
-String typesLabel(Pokemon pokemon) =>
-    pokemon.types.map((slot) => displayName(slot.type.name)).join(' / ');
+String typesLabel(AppLocalizations l10n, Pokemon pokemon) =>
+    pokemon.types.map((slot) => typeLabel(l10n, slot.type)).join(' / ');
 
 /// Texto para compartir (RF-DET-10).
-String shareText(Pokemon pokemon) => [
+String shareText(AppLocalizations l10n, Pokemon pokemon) => [
   '#${pokemon.nationalNumber} ${displayName(pokemon.name)}',
-  'Tipo: ${typesLabel(pokemon)}',
-  if (pokemon.baseStatTotal != null) 'Total base: ${pokemon.baseStatTotal}',
-  'Datos de PokeAPI (pokeapi.co)',
+  l10n.shareTypes(typesLabel(l10n, pokemon)),
+  if (pokemon.baseStatTotal != null)
+    l10n.shareBaseTotal(pokemon.baseStatTotal!),
+  l10n.shareSource,
 ].join('\n');
