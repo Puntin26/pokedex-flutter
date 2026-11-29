@@ -98,6 +98,10 @@ Tema Material 3 claro y oscuro generado desde el rojo de la app (RF-COM-06). Sig
 
 En telefonos el catalogo y los favoritos muestran una tarjeta por fila; en pantallas anchas, columnas de unos 360 dp (hasta 4). Es una lista perezosa de filas, no una cuadricula de alto fijo, para que cada fila crezca con el texto al 200 % (RF-CAT-06, RNF-ACC-04). El detalle y la trivia limitan su ancho y se centran en pantallas anchas.
 
+## Accesibilidad
+
+`test/accessibility_test.dart` audita automaticamente catalogo, favoritos, trivia (inicio, pregunta y respuesta revelada), detalle y Pokemon Card, en tema claro y oscuro, con las guias de `flutter_test`: areas tactiles de 48x48 dp (RNF-ACC-03), etiqueta en todo lo que se puede tocar (RNF-ACC-01) y contraste de texto WCAG AA medido sobre la imagen renderizada (RNF-ACC-02). Dos controles negativos comprueban que la auditoria si detecta un boton pequeno sin etiqueta y un texto con poco contraste. Otra prueba recorre todas las pantallas principales con texto al 200 % en una pantalla de 360 dp sin desbordes (RNF-ACC-04). El estado nunca depende solo del color: el indicador usa texto e icono, los favoritos cambian de forma (lleno/contorno), la trivia marca con iconos y los chips llevan el nombre del tipo (RNF-ACC-05). La silueta de la trivia no revela el nombre al lector de pantalla.
+
 ## Idiomas
 
 La app esta en espanol e ingles. Sigue el idioma del sistema; si no es ninguno de los dos, usa espanol. El boton de idioma del catalogo permite elegir Espanol, English o el del sistema, y la eleccion se guarda en `app_setting` (sobrevive al reinicio).
