@@ -100,9 +100,9 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 - [x] 6.3 UI: silueta (`ColorFiltered` negro), revelado, puntuacion, temporizador 15 s
       (RF-TRV-01/02).
 - [x] 6.4 Guardar `trivia_result` + `trivia_answer`; ranking local top 10 (RF-TRV-03).
-- [ ] 6.5 Logros con umbrales documentados (ej. primera partida, 10 aciertos seguidos,
+- [x] 6.5 Logros con umbrales documentados (ej. primera partida, 10 aciertos seguidos,
       100 puntos, 50 partidas) (RF-TRV-04).
-- [ ] 6.6 Tests: generador, puntaje, persistencia, umbral insuficiente → mensaje.
+- [x] 6.6 Tests: generador, puntaje, persistencia, umbral insuficiente → mensaje.
 
 ## Fase 7 — Complementarias, UI y accesibilidad
 - [ ] 7.1 "Pokemon Card" como imagen (`RepaintBoundary` → PNG) + compartir (`share_plus`) (RF-COM-01).

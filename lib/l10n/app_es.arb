@@ -396,5 +396,64 @@
   "triviaRankingEmpty": "Aún no hay partidas guardadas.",
   "triviaRankingError": "No se pudo leer el ranking.",
   "triviaSaveError": "No se pudo guardar el resultado en el ranking.",
-  "triviaNewResult": "Nueva"
+  "triviaNewResult": "Nueva",
+  "achievementsTitle": "Logros ({unlocked} de {total})",
+  "@achievementsTitle": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementUnlockedBanner": "¡Logro desbloqueado!",
+  "achievementLocked": "Bloqueado",
+  "achievementUnlockedOn": "Desbloqueado el {date}",
+  "@achievementUnlockedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "achievementFirstGame": "Primera partida",
+  "achievementFirstGameHint": "Termina tu primera partida.",
+  "achievementTenGames": "Entrenador constante",
+  "achievementTenGamesHint": "Termina {count} partidas.",
+  "@achievementTenGamesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementFiftyGames": "Maestro de la trivia",
+  "achievementFiftyGamesHint": "Termina {count} partidas.",
+  "@achievementFiftyGamesHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementScore100": "Cien puntos",
+  "achievementScore100Hint": "Consigue {points} puntos o más en una partida.",
+  "@achievementScore100Hint": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "achievementPerfectGame": "Partida perfecta",
+  "achievementPerfectGameHint": "Acierta {count} preguntas seguidas.",
+  "@achievementPerfectGameHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

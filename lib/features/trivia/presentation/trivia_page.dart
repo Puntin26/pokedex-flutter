@@ -9,6 +9,7 @@ import '../../pokemon/presentation/pokemon_image.dart';
 import '../domain/trivia_game.dart';
 import '../domain/trivia_question.dart';
 import '../domain/trivia_result.dart';
+import 'achievements_view.dart';
 import 'trivia_controller.dart';
 
 /// "¿Quien es este Pokemon?" con datos locales (RF-TRV-01/02, OF-09).
@@ -25,7 +26,9 @@ class TriviaPage extends ConsumerWidget {
         text: l10n.triviaIntro,
         action: l10n.triviaPlay,
         onAction: controller.start,
-        footer: const _Ranking(),
+        footer: const Column(
+          children: [_Ranking(), SizedBox(height: 24), AchievementsList()],
+        ),
       ),
       TriviaLoading() => const Center(child: CircularProgressIndicator()),
       TriviaUnavailable(:final available, :final required) => _Message(
@@ -41,18 +44,33 @@ class TriviaPage extends ConsumerWidget {
         action: l10n.retry,
         onAction: controller.start,
       ),
-      TriviaFinished(:final game, :final save, :final result) => _Message(
-        icon: Icons.emoji_events_outlined,
-        title: l10n.triviaFinished,
-        text: [
-          l10n.triviaFinalScore(game.score),
-          l10n.triviaCorrectCount(game.correctCount, game.questions.length),
-          if (save == TriviaSaveStatus.failed) l10n.triviaSaveError,
-        ].join('\n'),
-        action: l10n.triviaPlayAgain,
-        onAction: controller.start,
-        footer: _Ranking(highlightId: result?.id),
-      ),
+      TriviaFinished(
+        :final game,
+        :final save,
+        :final result,
+        :final unlocked,
+      ) =>
+        _Message(
+          icon: Icons.emoji_events_outlined,
+          title: l10n.triviaFinished,
+          text: [
+            l10n.triviaFinalScore(game.score),
+            l10n.triviaCorrectCount(game.correctCount, game.questions.length),
+            if (save == TriviaSaveStatus.failed) l10n.triviaSaveError,
+          ].join('\n'),
+          action: l10n.triviaPlayAgain,
+          onAction: controller.start,
+          footer: Column(
+            children: [
+              for (final achievement in unlocked)
+                AchievementUnlockedCard(achievement: achievement),
+              if (unlocked.isNotEmpty) const SizedBox(height: 16),
+              _Ranking(highlightId: result?.id),
+              const SizedBox(height: 24),
+              const AchievementsList(),
+            ],
+          ),
+        ),
       TriviaPlaying(:final game, :final secondsLeft) => _QuestionView(
         game: game,
         secondsLeft: secondsLeft,

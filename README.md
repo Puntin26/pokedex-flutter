@@ -76,7 +76,19 @@ La instancia compartida del coordinador evita descargas simultaneas y libera el 
 
 "¿Quien es este Pokemon?" usa solo datos locales (OF-09): las preguntas salen de los Pokemon guardados en SQLite cuya imagen ya esta en el dispositivo (forma por defecto). Cada partida tiene 10 preguntas sin repetir respuesta, con 4 nombres a elegir. Se muestra la silueta negra del Pokemon y, al responder, la imagen a color con la respuesta correcta marcada. Hay 15 segundos por pregunta; un acierto vale 10 puntos mas 1 por cada segundo que sobra (maximo 25), y fallar o quedarse sin tiempo vale 0 (RF-TRV-01, RF-TRV-02).
 
-Al terminar, la partida se guarda sola en `trivia_result` con sus 10 respuestas en `trivia_answer` (acierto y tiempo de respuesta), en una sola transaccion. El ranking local muestra las 10 mejores partidas (mas puntos; si empatan, la mas antigua) en la pantalla de inicio y en la de resultado, marcando la recien jugada (RF-TRV-03). La sincronizacion del catalogo nunca toca estas tablas. Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
+Al terminar, la partida se guarda sola en `trivia_result` con sus 10 respuestas en `trivia_answer` (acierto y tiempo de respuesta), en una sola transaccion. El ranking local muestra las 10 mejores partidas (mas puntos; si empatan, la mas antigua) en la pantalla de inicio y en la de resultado, marcando la recien jugada (RF-TRV-03). La sincronizacion del catalogo nunca toca estas tablas.
+
+Logros (RF-TRV-04), con estos umbrales definidos por el equipo:
+
+| Logro | Umbral |
+|---|---|
+| Primera partida | Terminar 1 partida |
+| Entrenador constante | Terminar 10 partidas |
+| Maestro de la trivia | Terminar 50 partidas |
+| Cien puntos | 100 puntos o mas en una partida |
+| Partida perfecta | 10 aciertos seguidos (toda la partida) |
+
+Se evaluan al guardar cada partida, en la misma transaccion, y se guardan una sola vez en `achievement` con su fecha. Al terminar aparece un aviso animado por cada logro nuevo; la pantalla de inicio de la trivia lista todos, los bloqueados con candado y su umbral. Los umbrales viven en `lib/features/trivia/domain/achievement.dart`. Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
 
 ## Idiomas
 

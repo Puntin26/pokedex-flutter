@@ -1021,6 +1021,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nueva'**
   String get triviaNewResult;
+
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Logros ({unlocked} de {total})'**
+  String achievementsTitle(int unlocked, int total);
+
+  /// No description provided for @achievementUnlockedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Logro desbloqueado!'**
+  String get achievementUnlockedBanner;
+
+  /// No description provided for @achievementLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get achievementLocked;
+
+  /// No description provided for @achievementUnlockedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueado el {date}'**
+  String achievementUnlockedOn(String date);
+
+  /// No description provided for @achievementFirstGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Primera partida'**
+  String get achievementFirstGame;
+
+  /// No description provided for @achievementFirstGameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina tu primera partida.'**
+  String get achievementFirstGameHint;
+
+  /// No description provided for @achievementTenGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenador constante'**
+  String get achievementTenGames;
+
+  /// No description provided for @achievementTenGamesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina {count} partidas.'**
+  String achievementTenGamesHint(int count);
+
+  /// No description provided for @achievementFiftyGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro de la trivia'**
+  String get achievementFiftyGames;
+
+  /// No description provided for @achievementFiftyGamesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina {count} partidas.'**
+  String achievementFiftyGamesHint(int count);
+
+  /// No description provided for @achievementScore100.
+  ///
+  /// In es, this message translates to:
+  /// **'Cien puntos'**
+  String get achievementScore100;
+
+  /// No description provided for @achievementScore100Hint.
+  ///
+  /// In es, this message translates to:
+  /// **'Consigue {points} puntos o más en una partida.'**
+  String achievementScore100Hint(int points);
+
+  /// No description provided for @achievementPerfectGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Partida perfecta'**
+  String get achievementPerfectGame;
+
+  /// No description provided for @achievementPerfectGameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Acierta {count} preguntas seguidas.'**
+  String achievementPerfectGameHint(int count);
 }
 
 class _AppLocalizationsDelegate

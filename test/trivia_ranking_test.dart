@@ -53,7 +53,8 @@ void main() {
 
   test('Guarda resultado y las 10 respuestas (RF-TRV-03)', () async {
     final game = finishedGame(correct: 7, secondsLeft: 5);
-    final result = await repository.saveGame(game, DateTime.utc(2026, 11, 29));
+    final saved = await repository.saveGame(game, DateTime.utc(2026, 11, 29));
+    final result = saved.result;
 
     expect(result.score, 7 * 15);
     expect(result.correctAnswers, 7);

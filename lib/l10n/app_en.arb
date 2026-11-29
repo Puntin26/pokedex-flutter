@@ -153,5 +153,19 @@
   "triviaRankingEmpty": "No saved games yet.",
   "triviaRankingError": "Could not read the ranking.",
   "triviaSaveError": "Could not save the result to the ranking.",
-  "triviaNewResult": "New"
+  "triviaNewResult": "New",
+  "achievementsTitle": "Achievements ({unlocked} of {total})",
+  "achievementUnlockedBanner": "Achievement unlocked!",
+  "achievementLocked": "Locked",
+  "achievementUnlockedOn": "Unlocked on {date}",
+  "achievementFirstGame": "First game",
+  "achievementFirstGameHint": "Finish your first game.",
+  "achievementTenGames": "Dedicated trainer",
+  "achievementTenGamesHint": "Finish {count} games.",
+  "achievementFiftyGames": "Trivia master",
+  "achievementFiftyGamesHint": "Finish {count} games.",
+  "achievementScore100": "A hundred points",
+  "achievementScore100Hint": "Score {points} points or more in one game.",
+  "achievementPerfectGame": "Perfect game",
+  "achievementPerfectGameHint": "Answer {count} questions in a row correctly."
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/clock_provider.dart';
 import '../../../app/trivia_dependencies.dart';
+import '../domain/achievement.dart';
 import '../domain/trivia_game.dart';
 import '../domain/trivia_generator.dart';
 import '../domain/trivia_question.dart';
@@ -47,12 +48,19 @@ enum TriviaSaveStatus { saving, saved, failed }
 
 /// Partida terminada; se guarda sola para el ranking (RF-TRV-03).
 final class TriviaFinished extends TriviaState {
-  const TriviaFinished(this.game, {required this.save, this.result});
+  const TriviaFinished(
+    this.game, {
+    required this.save,
+    this.result,
+    this.unlocked = const {},
+  });
 
   final TriviaGame game;
   final TriviaSaveStatus save;
   // Con valor una vez guardada.
   final TriviaResult? result;
+  // Logros que esta partida desbloqueo por primera vez (RF-TRV-04).
+  final Set<Achievement> unlocked;
 }
 
 /// Lleva la partida y su cuenta regresiva de 15 s por pregunta (RF-TRV-02).
@@ -112,13 +120,14 @@ class TriviaController extends Notifier<TriviaState> {
   Future<void> _save(TriviaGame game) async {
     TriviaFinished finished;
     try {
-      final result = await ref
+      final saved = await ref
           .read(triviaRepositoryProvider)
           .saveGame(game, ref.read(clockProvider)());
       finished = TriviaFinished(
         game,
         save: TriviaSaveStatus.saved,
-        result: result,
+        result: saved.result,
+        unlocked: saved.unlocked,
       );
     } catch (error, stackTrace) {
       // La partida sigue en pantalla; solo falta en el ranking.
@@ -161,6 +170,12 @@ class TriviaController extends Notifier<TriviaState> {
     _timer = null;
   }
 }
+
+/// Logros desbloqueados, leidos de SQLite.
+final triviaAchievementsProvider = StreamProvider<Map<Achievement, DateTime>>(
+  (ref) => ref.watch(triviaRepositoryProvider).watchAchievements(),
+  retry: (retryCount, error) => null,
+);
 
 /// Top 10 leido de SQLite; se actualiza solo al guardar una partida.
 final triviaRankingProvider = StreamProvider<List<TriviaResult>>(

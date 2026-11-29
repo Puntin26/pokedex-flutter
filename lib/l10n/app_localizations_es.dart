@@ -568,4 +568,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get triviaNewResult => 'Nueva';
+
+  @override
+  String achievementsTitle(int unlocked, int total) {
+    return 'Logros ($unlocked de $total)';
+  }
+
+  @override
+  String get achievementUnlockedBanner => '¡Logro desbloqueado!';
+
+  @override
+  String get achievementLocked => 'Bloqueado';
+
+  @override
+  String achievementUnlockedOn(String date) {
+    return 'Desbloqueado el $date';
+  }
+
+  @override
+  String get achievementFirstGame => 'Primera partida';
+
+  @override
+  String get achievementFirstGameHint => 'Termina tu primera partida.';
+
+  @override
+  String get achievementTenGames => 'Entrenador constante';
+
+  @override
+  String achievementTenGamesHint(int count) {
+    return 'Termina $count partidas.';
+  }
+
+  @override
+  String get achievementFiftyGames => 'Maestro de la trivia';
+
+  @override
+  String achievementFiftyGamesHint(int count) {
+    return 'Termina $count partidas.';
+  }
+
+  @override
+  String get achievementScore100 => 'Cien puntos';
+
+  @override
+  String achievementScore100Hint(int points) {
+    return 'Consigue $points puntos o más en una partida.';
+  }
+
+  @override
+  String get achievementPerfectGame => 'Partida perfecta';
+
+  @override
+  String achievementPerfectGameHint(int count) {
+    return 'Acierta $count preguntas seguidas.';
+  }
 }

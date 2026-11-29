@@ -8,6 +8,7 @@ import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/trivia/domain/trivia_game.dart';
 import 'package:pokedex/features/trivia/data/local_trivia_repository.dart';
+import 'package:pokedex/features/trivia/domain/achievement.dart';
 import 'package:pokedex/features/trivia/domain/trivia_generator.dart';
 import 'package:pokedex/features/trivia/domain/trivia_question.dart';
 import 'package:pokedex/features/trivia/domain/trivia_repository.dart';
@@ -197,6 +198,11 @@ void main() {
     expect(finished.save, TriviaSaveStatus.saved);
     expect(find.text('Ranking local'), findsOneWidget);
     expect(find.text('Nueva'), findsOneWidget);
+    // Partida perfecta: estrena tres logros con aviso visual (RF-TRV-04).
+    expect(find.text('¡Logro desbloqueado!'), findsNWidgets(3));
+    expect(find.text('Partida perfecta'), findsNWidgets(2));
+    expect(find.text('Logros (3 de 5)'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(2));
     expect(
       find.ancestor(of: find.text('Nueva'), matching: find.byType(ListTile)),
       findsOneWidget,
@@ -215,6 +221,18 @@ void main() {
 
     expect(find.text('Ranking local'), findsOneWidget);
     expect(find.text('Aún no hay partidas guardadas.'), findsOneWidget);
+  });
+
+  testWidgets('El inicio muestra los logros bloqueados con su umbral', (
+    tester,
+  ) async {
+    await seedWithImages(tester, 20);
+    await openTrivia(tester);
+
+    expect(find.text('Logros (0 de 5)'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsNWidgets(5));
+    expect(find.textContaining('Termina 10 partidas.'), findsOneWidget);
+    expect(find.textContaining('Bloqueado'), findsNWidgets(5));
   });
 
   testWidgets('Si no se puede guardar, lo avisa y conserva el resultado', (
@@ -281,8 +299,12 @@ class _FailingSave implements TriviaRepository {
   Future<List<TriviaCandidate>> loadCandidates() => inner.loadCandidates();
 
   @override
-  Future<TriviaResult> saveGame(TriviaGame game, DateTime playedAt) =>
+  Future<TriviaSaved> saveGame(TriviaGame game, DateTime playedAt) =>
       Future.error(StateError('base bloqueada'));
+
+  @override
+  Stream<Map<Achievement, DateTime>> watchAchievements() =>
+      inner.watchAchievements();
 
   @override
   Stream<List<TriviaResult>> watchRanking({int limit = triviaRankingSize}) =>
