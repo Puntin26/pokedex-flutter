@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/home_shell.dart';
@@ -7,6 +8,7 @@ import '../../pokemon/presentation/detail_labels.dart' show displayName;
 import '../../pokemon/presentation/pokemon_image.dart';
 import '../domain/trivia_game.dart';
 import '../domain/trivia_question.dart';
+import '../domain/trivia_result.dart';
 import 'trivia_controller.dart';
 
 /// "¿Quien es este Pokemon?" con datos locales (RF-TRV-01/02, OF-09).
@@ -23,6 +25,7 @@ class TriviaPage extends ConsumerWidget {
         text: l10n.triviaIntro,
         action: l10n.triviaPlay,
         onAction: controller.start,
+        footer: const _Ranking(),
       ),
       TriviaLoading() => const Center(child: CircularProgressIndicator()),
       TriviaUnavailable(:final available, :final required) => _Message(
@@ -38,15 +41,17 @@ class TriviaPage extends ConsumerWidget {
         action: l10n.retry,
         onAction: controller.start,
       ),
-      TriviaPlaying(:final game) when game.isFinished => _Message(
+      TriviaFinished(:final game, :final save, :final result) => _Message(
         icon: Icons.emoji_events_outlined,
         title: l10n.triviaFinished,
         text: [
           l10n.triviaFinalScore(game.score),
           l10n.triviaCorrectCount(game.correctCount, game.questions.length),
+          if (save == TriviaSaveStatus.failed) l10n.triviaSaveError,
         ].join('\n'),
         action: l10n.triviaPlayAgain,
         onAction: controller.start,
+        footer: _Ranking(highlightId: result?.id),
       ),
       TriviaPlaying(:final game, :final secondsLeft) => _QuestionView(
         game: game,
@@ -237,10 +242,12 @@ class _Message extends StatelessWidget {
     required this.action,
     required this.onAction,
     this.title,
+    this.footer,
   });
 
   final IconData icon;
   final String? title;
+  final Widget? footer;
   final String text;
   final String action;
   final VoidCallback onAction;
@@ -265,9 +272,91 @@ class _Message extends StatelessWidget {
             Text(text, textAlign: TextAlign.center),
             const SizedBox(height: 16),
             FilledButton(onPressed: onAction, child: Text(action)),
+            if (footer != null) ...[const SizedBox(height: 24), footer!],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ranking local top 10 (RF-TRV-03); [highlightId] marca la partida recien
+/// guardada.
+class _Ranking extends ConsumerWidget {
+  const _Ranking({this.highlightId});
+
+  final int? highlightId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final results = ref.watch(triviaRankingProvider);
+    final dates = DateFormat.yMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).add_Hm();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(l10n.triviaRanking, style: theme.textTheme.titleMedium),
+          ),
+          const SizedBox(height: 8),
+          switch (results) {
+            AsyncData(:final value) when value.isEmpty => Text(
+              l10n.triviaRankingEmpty,
+            ),
+            AsyncData(:final value) => Column(
+              children: [
+                for (final (index, result) in value.indexed)
+                  _RankingRow(
+                    position: index + 1,
+                    result: result,
+                    date: dates.format(result.playedAt.toLocal()),
+                    isNew: result.id == highlightId,
+                  ),
+              ],
+            ),
+            AsyncError() => Text(l10n.triviaRankingError),
+            _ => const LinearProgressIndicator(),
+          },
+        ],
+      ),
+    );
+  }
+}
+
+class _RankingRow extends StatelessWidget {
+  const _RankingRow({
+    required this.position,
+    required this.result,
+    required this.date,
+    required this.isNew,
+  });
+
+  final int position;
+  final TriviaResult result;
+  final String date;
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final detail = l10n.triviaCorrectCount(
+      result.correctAnswers,
+      result.totalQuestions,
+    );
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      selected: isNew,
+      leading: CircleAvatar(child: Text('$position')),
+      title: Text(l10n.triviaFinalScore(result.score)),
+      subtitle: Text('$detail · $date'),
+      // Texto ademas del resaltado de color.
+      trailing: isNew ? Text(l10n.triviaNewResult) : null,
     );
   }
 }

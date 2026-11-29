@@ -7,7 +7,11 @@ import 'package:pokedex/app/trivia_dependencies.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/trivia/domain/trivia_game.dart';
+import 'package:pokedex/features/trivia/data/local_trivia_repository.dart';
 import 'package:pokedex/features/trivia/domain/trivia_generator.dart';
+import 'package:pokedex/features/trivia/domain/trivia_question.dart';
+import 'package:pokedex/features/trivia/domain/trivia_repository.dart';
+import 'package:pokedex/features/trivia/domain/trivia_result.dart';
 import 'package:pokedex/features/trivia/presentation/trivia_controller.dart';
 
 import 'support/app_harness.dart';
@@ -184,13 +188,65 @@ void main() {
     }
 
     expect(find.text('¡Partida terminada!'), findsOneWidget);
-    expect(find.textContaining('250 puntos'), findsOneWidget);
-    expect(find.textContaining('Aciertos: 10 de 10'), findsOneWidget);
+    expect(find.text('250 puntos\nAciertos: 10 de 10'), findsOneWidget);
 
+    // Se guarda sola y aparece en el ranking marcada como nueva (RF-TRV-03).
+    await app.settle(tester);
+    final finished =
+        app.container!.read(triviaControllerProvider) as TriviaFinished;
+    expect(finished.save, TriviaSaveStatus.saved);
+    expect(find.text('Ranking local'), findsOneWidget);
+    expect(find.text('Nueva'), findsOneWidget);
+    expect(
+      find.ancestor(of: find.text('Nueva'), matching: find.byType(ListTile)),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('Jugar otra vez'));
     await tester.tap(find.text('Jugar otra vez'));
     await app.settle(tester);
     expect(find.text('Pregunta 1 de 10'), findsOneWidget);
     expect(find.text('Puntos: 0'), findsOneWidget);
+  });
+
+  testWidgets('El inicio muestra el ranking vacio', (tester) async {
+    await seedWithImages(tester, 20);
+    await openTrivia(tester);
+
+    expect(find.text('Ranking local'), findsOneWidget);
+    expect(find.text('Aún no hay partidas guardadas.'), findsOneWidget);
+  });
+
+  testWidgets('Si no se puede guardar, lo avisa y conserva el resultado', (
+    tester,
+  ) async {
+    await seedWithImages(tester, 20);
+    await app.mount(
+      tester,
+      overrides: [
+        triviaGeneratorProvider.overrideWithValue(TriviaGenerator(Random(1))),
+        triviaRepositoryProvider.overrideWithValue(
+          _FailingSave(LocalTriviaRepository(app.database)),
+        ),
+      ],
+    );
+    app.container!.read(homeTabProvider.notifier).select(HomeTab.trivia);
+    await tester.pumpAndSettle();
+    await play(tester);
+    for (var i = 0; i < 10; i++) {
+      await tester.tap(find.text(answerName()));
+      await tester.pump();
+      await tester.tap(find.text(i == 9 ? 'Ver resultado' : 'Siguiente'));
+      await tester.pump();
+    }
+    await app.settle(tester);
+
+    expect(
+      find.textContaining('No se pudo guardar el resultado'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Aciertos: 10 de 10'), findsOneWidget);
+    expect(find.text('Aún no hay partidas guardadas.'), findsOneWidget);
   });
 
   testWidgets('Texto al 200 % en pantalla estrecha sin desbordes', (
@@ -213,4 +269,22 @@ void main() {
     expect(find.text('Pregunta 1 de 10'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+/// Lee de verdad pero no puede guardar (disco lleno, base bloqueada...).
+class _FailingSave implements TriviaRepository {
+  _FailingSave(this.inner);
+
+  final TriviaRepository inner;
+
+  @override
+  Future<List<TriviaCandidate>> loadCandidates() => inner.loadCandidates();
+
+  @override
+  Future<TriviaResult> saveGame(TriviaGame game, DateTime playedAt) =>
+      Future.error(StateError('base bloqueada'));
+
+  @override
+  Stream<List<TriviaResult>> watchRanking({int limit = triviaRankingSize}) =>
+      inner.watchRanking(limit: limit);
 }

@@ -991,6 +991,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Jugar otra vez'**
   String get triviaPlayAgain;
+
+  /// No description provided for @triviaRanking.
+  ///
+  /// In es, this message translates to:
+  /// **'Ranking local'**
+  String get triviaRanking;
+
+  /// No description provided for @triviaRankingEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay partidas guardadas.'**
+  String get triviaRankingEmpty;
+
+  /// No description provided for @triviaRankingError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo leer el ranking.'**
+  String get triviaRankingError;
+
+  /// No description provided for @triviaSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el resultado en el ranking.'**
+  String get triviaSaveError;
+
+  /// No description provided for @triviaNewResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva'**
+  String get triviaNewResult;
 }
 
 class _AppLocalizationsDelegate

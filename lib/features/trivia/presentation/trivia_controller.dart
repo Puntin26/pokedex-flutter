@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/clock_provider.dart';
 import '../../../app/trivia_dependencies.dart';
 import '../domain/trivia_game.dart';
 import '../domain/trivia_generator.dart';
 import '../domain/trivia_question.dart';
+import '../domain/trivia_result.dart';
 
 sealed class TriviaState {
   const TriviaState();
@@ -33,12 +35,24 @@ final class TriviaLoadFailed extends TriviaState {
   const TriviaLoadFailed();
 }
 
-/// Partida en curso o terminada ([TriviaGame.isFinished]).
+/// Partida en curso (preguntando o con la respuesta revelada).
 final class TriviaPlaying extends TriviaState {
   const TriviaPlaying(this.game, {required this.secondsLeft});
 
   final TriviaGame game;
   final int secondsLeft;
+}
+
+enum TriviaSaveStatus { saving, saved, failed }
+
+/// Partida terminada; se guarda sola para el ranking (RF-TRV-03).
+final class TriviaFinished extends TriviaState {
+  const TriviaFinished(this.game, {required this.save, this.result});
+
+  final TriviaGame game;
+  final TriviaSaveStatus save;
+  // Con valor una vez guardada.
+  final TriviaResult? result;
 }
 
 /// Lleva la partida y su cuenta regresiva de 15 s por pregunta (RF-TRV-02).
@@ -88,9 +102,35 @@ class TriviaController extends Notifier<TriviaState> {
     if (current is! TriviaPlaying || !current.game.isRevealed) return;
     final game = current.game.next();
     if (game.isFinished) {
-      state = TriviaPlaying(game, secondsLeft: 0);
+      state = TriviaFinished(game, save: TriviaSaveStatus.saving);
+      unawaited(_save(game));
     } else {
       _ask(game);
+    }
+  }
+
+  Future<void> _save(TriviaGame game) async {
+    TriviaFinished finished;
+    try {
+      final result = await ref
+          .read(triviaRepositoryProvider)
+          .saveGame(game, ref.read(clockProvider)());
+      finished = TriviaFinished(
+        game,
+        save: TriviaSaveStatus.saved,
+        result: result,
+      );
+    } catch (error, stackTrace) {
+      // La partida sigue en pantalla; solo falta en el ranking.
+      debugPrint('Trivia: no se pudo guardar el resultado: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      finished = TriviaFinished(game, save: TriviaSaveStatus.failed);
+    }
+    if (!ref.mounted) return;
+    // Si ya empezo otra partida, no se pisa su estado.
+    final current = state;
+    if (current is TriviaFinished && identical(current.game, game)) {
+      state = finished;
     }
   }
 
@@ -121,6 +161,12 @@ class TriviaController extends Notifier<TriviaState> {
     _timer = null;
   }
 }
+
+/// Top 10 leido de SQLite; se actualiza solo al guardar una partida.
+final triviaRankingProvider = StreamProvider<List<TriviaResult>>(
+  (ref) => ref.watch(triviaRepositoryProvider).watchRanking(),
+  retry: (retryCount, error) => null,
+);
 
 final triviaControllerProvider =
     NotifierProvider<TriviaController, TriviaState>(TriviaController.new);

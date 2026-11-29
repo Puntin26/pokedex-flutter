@@ -552,4 +552,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get triviaPlayAgain => 'Jugar otra vez';
+
+  @override
+  String get triviaRanking => 'Ranking local';
+
+  @override
+  String get triviaRankingEmpty => 'Aún no hay partidas guardadas.';
+
+  @override
+  String get triviaRankingError => 'No se pudo leer el ranking.';
+
+  @override
+  String get triviaSaveError =>
+      'No se pudo guardar el resultado en el ranking.';
+
+  @override
+  String get triviaNewResult => 'Nueva';
 }

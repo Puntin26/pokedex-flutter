@@ -99,7 +99,7 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
       (ej. 20 Pokemon con imagen local) (RF-TRV-05).
 - [x] 6.3 UI: silueta (`ColorFiltered` negro), revelado, puntuacion, temporizador 15 s
       (RF-TRV-01/02).
-- [ ] 6.4 Guardar `trivia_result` + `trivia_answer`; ranking local top 10 (RF-TRV-03).
+- [x] 6.4 Guardar `trivia_result` + `trivia_answer`; ranking local top 10 (RF-TRV-03).
 - [ ] 6.5 Logros con umbrales documentados (ej. primera partida, 10 aciertos seguidos,
       100 puntos, 50 partidas) (RF-TRV-04).
 - [ ] 6.6 Tests: generador, puntaje, persistencia, umbral insuficiente → mensaje.

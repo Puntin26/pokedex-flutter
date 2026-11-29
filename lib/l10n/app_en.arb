@@ -148,5 +148,10 @@
   "triviaFinished": "Game over!",
   "triviaFinalScore": "{points} points",
   "triviaCorrectCount": "Correct: {correct} of {total}",
-  "triviaPlayAgain": "Play again"
+  "triviaPlayAgain": "Play again",
+  "triviaRanking": "Local ranking",
+  "triviaRankingEmpty": "No saved games yet.",
+  "triviaRankingError": "Could not read the ranking.",
+  "triviaSaveError": "Could not save the result to the ranking.",
+  "triviaNewResult": "New"
 }

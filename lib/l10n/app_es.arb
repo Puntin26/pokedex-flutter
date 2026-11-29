@@ -391,5 +391,10 @@
       }
     }
   },
-  "triviaPlayAgain": "Jugar otra vez"
+  "triviaPlayAgain": "Jugar otra vez",
+  "triviaRanking": "Ranking local",
+  "triviaRankingEmpty": "Aún no hay partidas guardadas.",
+  "triviaRankingError": "No se pudo leer el ranking.",
+  "triviaSaveError": "No se pudo guardar el resultado en el ranking.",
+  "triviaNewResult": "Nueva"
 }
