@@ -24,6 +24,6 @@ Las imagenes ya vistas deben poder verse sin conexion, tambien despues de reinic
 
 ## Consecuencias
 
-PA-10 se cumple para todo Pokemon visto al menos una vez con conexion. La trivia (Fase 6) puede usar como umbral los Pokemon con imagen local. Un Pokemon nunca visto online se muestra offline con el respaldo. Agregar `path_provider` (ya transitiva por `drift_flutter`) es la unica dependencia nueva.
+PA-10 se cumple para todo Pokemon visto al menos una vez con conexion. La trivia (Fase 6) puede usar como umbral los Pokemon con imagen local. *(Seguimiento: la trivia exige 20 Pokemon con imagen guardada.)* Un Pokemon nunca visto online se muestra offline con el respaldo. Agregar `path_provider` (ya transitiva por `drift_flutter`) es la unica dependencia nueva.
 
 Implementacion: [almacen](<../lib/core/images/local_image_store.dart>), [descarga](<../lib/core/network/image_downloader.dart>), [providers](<../lib/app/image_dependencies.dart>) y [widget](<../lib/features/pokemon/presentation/pokemon_image.dart>). Pruebas en `test/local_image_store_test.dart`, `test/image_downloader_test.dart` y `test/pokemon_card_test.dart`.

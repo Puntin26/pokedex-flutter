@@ -113,9 +113,9 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).
 
 ## Fase 8 — Entrega y defensa
-- [ ] 8.1 README ENT-05 completo (13 puntos) + declaracion de IA (Codex y Claude).
-- [ ] 8.2 Diagramas propios: arquitectura, modelo de datos, flujo de sync (ENT-06..08).
-- [ ] 8.3 ADRs: 002 sync/reintentos, 003 imagenes, 004 estado/Riverpod (minimo 2 total).
+- [x] 8.1 README ENT-05 completo (13 puntos) + declaracion de IA (Codex y Claude).
+- [x] 8.2 Diagramas propios: arquitectura, modelo de datos, flujo de sync (ENT-06..08).
+- [x] 8.3 ADRs: 002 sync/reintentos, 003 imagenes, 004 estado/Riverpod (minimo 2 total).
 - [ ] 8.4 Capturas: pantallas principales + indicador en 4 estados (ENT-11).
 - [ ] 8.5 Medicion con DevTools en profile (RNF-REN-05, recomendado).
 - [ ] 8.6 Ensayo de PA-01..PA-16 en el dispositivo de demo (tabla en `REGLAS.md` §G) con datos
