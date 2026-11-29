@@ -10,6 +10,7 @@ import '../../../app/theme.dart';
 import 'detail_labels.dart';
 import 'detail_sections.dart';
 import 'pokemon_card_page.dart';
+import 'responsive.dart';
 import 'pokemon_detail_providers.dart';
 
 /// Acciones que compone quien abre el detalle (el corazon de favoritos): asi
@@ -117,30 +118,32 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   }
 
   Widget _content(PokemonDetail detail, AsyncValue<void> sync) {
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: DetailHeader(
-            detail: detail,
-            heroTag: widget.heroTag,
-            showShiny: _showShiny,
-            onToggleShiny: () => setState(() => _showShiny = !_showShiny),
-            onSelectForm: (form) => _open(form.id, replace: true),
+    return ReadableWidth(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: DetailHeader(
+              detail: detail,
+              heroTag: widget.heroTag,
+              showShiny: _showShiny,
+              onToggleShiny: () => setState(() => _showShiny = !_showShiny),
+              onSelectForm: (form) => _open(form.id, replace: true),
+            ),
           ),
-        ),
-        SliverToBoxAdapter(child: _syncNotice(detail, sync)),
-        SliverToBoxAdapter(child: StatsSection(detail: detail)),
-        SliverToBoxAdapter(
-          child: AbilitiesSection(abilities: detail.abilities),
-        ),
-        SliverToBoxAdapter(child: MatchupsSection(pokemon: detail.pokemon)),
-        SliverToBoxAdapter(
-          child: EvolutionSection(detail: detail, onOpen: _open),
-        ),
-        SliverToBoxAdapter(child: MetadataSection(detail: detail)),
-        MovesSliver(detail: detail),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
-      ],
+          SliverToBoxAdapter(child: _syncNotice(detail, sync)),
+          SliverToBoxAdapter(child: StatsSection(detail: detail)),
+          SliverToBoxAdapter(
+            child: AbilitiesSection(abilities: detail.abilities),
+          ),
+          SliverToBoxAdapter(child: MatchupsSection(pokemon: detail.pokemon)),
+          SliverToBoxAdapter(
+            child: EvolutionSection(detail: detail, onOpen: _open),
+          ),
+          SliverToBoxAdapter(child: MetadataSection(detail: detail)),
+          MovesSliver(detail: detail),
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        ],
+      ),
     );
   }
 

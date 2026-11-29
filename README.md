@@ -94,6 +94,10 @@ Se evaluan al guardar cada partida, en la misma transaccion, y se guardan una so
 
 Tema Material 3 claro y oscuro generado desde el rojo de la app (RF-COM-06). Sigue al sistema y el boton de tema del catalogo permite fijar Claro u Oscuro; la eleccion se guarda en `app_setting`. Cada tipo tiene un color propio: los chips de tipo y el detalle y la Pokemon Card de cada Pokemon se tinen con el color de su tipo principal (RF-CAT-07). Los colores salen de `ColorScheme.fromSeed`, y una prueba verifica que todos los chips cumplen contraste 4.5:1 en ambos temas (RNF-ACC-02). El color nunca va solo: el chip siempre lleva el nombre del tipo.
 
+## Pantallas de distintos tamanos
+
+En telefonos el catalogo y los favoritos muestran una tarjeta por fila; en pantallas anchas, columnas de unos 360 dp (hasta 4). Es una lista perezosa de filas, no una cuadricula de alto fijo, para que cada fila crezca con el texto al 200 % (RF-CAT-06, RNF-ACC-04). El detalle y la trivia limitan su ancho y se centran en pantallas anchas.
+
 ## Idiomas
 
 La app esta en espanol e ingles. Sigue el idioma del sistema; si no es ninguno de los dos, usa espanol. El boton de idioma del catalogo permite elegir Espanol, English o el del sistema, y la eleccion se guarda en `app_setting` (sobrevive al reinicio).

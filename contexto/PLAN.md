@@ -107,7 +107,7 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 ## Fase 7 — Complementarias, UI y accesibilidad
 - [x] 7.1 "Pokemon Card" como imagen (`RepaintBoundary` → PNG) + compartir (`share_plus`) (RF-COM-01).
 - [x] 7.2 Tema claro/oscuro + color por tipo de Pokemon (RF-COM-06, RF-CAT-07).
-- [ ] 7.3 Layout responsivo: grid en pantallas anchas (RF-CAT-06).
+- [x] 7.3 Layout responsivo: grid en pantallas anchas (RF-CAT-06).
 - [ ] 7.4 Auditoria a11y: 48 dp, contraste 4.5:1, texto 200 %, Semantics (RNF-ACC).
 - [ ] (Rec) 7.5 Mapa ilustrado de regiones (RF-COM-07) — solo si sobra tiempo.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).

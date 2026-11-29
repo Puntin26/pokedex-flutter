@@ -11,6 +11,7 @@ import 'pokemon_catalog_controller.dart';
 import 'pokemon_catalog_state.dart';
 import 'pokemon_card.dart';
 import 'pokemon_detail_page.dart';
+import 'responsive.dart';
 
 class PokemonPage extends ConsumerWidget {
   const PokemonPage({super.key, this.cardTrailing});
@@ -131,8 +132,7 @@ class PokemonPage extends ConsumerWidget {
         return Center(child: Text(l10n.catalogEmpty));
       case PokemonCatalogStatus.data:
         // Se construyen solo las tarjetas cercanas a la parte visible.
-        return ListView.builder(
-          padding: const EdgeInsets.all(8),
+        return ResponsiveCardList(
           itemCount: catalog.pokemon.length,
           itemBuilder: (context, index) {
             final pokemon = catalog.pokemon[index];

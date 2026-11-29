@@ -6,6 +6,7 @@ import '../../../app/home_shell.dart';
 import '../../../l10n/l10n.dart';
 import '../../pokemon/presentation/detail_labels.dart' show displayName;
 import '../../pokemon/presentation/pokemon_image.dart';
+import '../../pokemon/presentation/responsive.dart';
 import '../domain/trivia_game.dart';
 import '../domain/trivia_question.dart';
 import '../domain/trivia_result.dart';
@@ -80,7 +81,7 @@ class TriviaPage extends ConsumerWidget {
     };
     return Scaffold(
       appBar: AppBar(title: Text(l10n.triviaTitle)),
-      body: SafeArea(child: body),
+      body: SafeArea(child: ReadableWidth(maxWidth: 640, child: body)),
     );
   }
 }

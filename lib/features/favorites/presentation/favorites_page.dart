@@ -5,6 +5,7 @@ import '../../../app/home_shell.dart';
 import '../../../l10n/l10n.dart';
 import '../../pokemon/presentation/pokemon_card.dart';
 import '../../pokemon/presentation/pokemon_detail_page.dart';
+import '../../pokemon/presentation/responsive.dart';
 import '../domain/favorite.dart';
 import 'favorite_button.dart';
 import 'favorites_providers.dart';
@@ -30,8 +31,7 @@ class FavoritesPageBody extends ConsumerWidget {
     final l10n = context.l10n;
     return switch (ref.watch(favoritesProvider)) {
       AsyncData(:final value) when value.isEmpty => const _EmptyFavorites(),
-      AsyncData(:final value) => ListView.builder(
-        padding: const EdgeInsets.all(8),
+      AsyncData(:final value) => ResponsiveCardList(
         itemCount: value.length,
         itemBuilder: (_, index) {
           final favorite = value[index];
