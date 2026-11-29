@@ -42,7 +42,7 @@ void main() {
       for (final item in items) {
         await app.database
             .into(app.database.imageCacheEntries)
-            .insert(
+            .insertOnConflictUpdate(
               ImageCacheEntriesCompanion.insert(
                 url: item.imageUrl!,
                 localPath: 'imagen-${item.id}',
@@ -98,6 +98,30 @@ void main() {
     await tester.tap(find.text('Ir al catálogo'));
     await tester.pumpAndSettle();
     expect(app.container!.read(homeTabProvider), HomeTab.catalog);
+  });
+
+  testWidgets('Al volver del catalogo cuenta de nuevo las imagenes guardadas', (
+    tester,
+  ) async {
+    await seedWithImages(tester, 5);
+    await openTrivia(tester);
+    await play(tester);
+    await tester.tap(find.text('Ir al catálogo'));
+    await tester.pumpAndSettle();
+
+    // Mientras mira el catalogo se guardan las imagenes que faltaban.
+    await seedWithImages(tester, 20);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Trivia'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('hay 5'), findsNothing);
+    await play(tester);
+    expect(find.text('Pregunta 1 de 10'), findsOneWidget);
   });
 
   testWidgets('No arranca sola: espera a "Jugar" sin correr el reloj', (

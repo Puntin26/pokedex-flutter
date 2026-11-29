@@ -95,6 +95,12 @@ class TriviaController extends Notifier<TriviaState> {
     }
   }
 
+  /// Vuelve al inicio si se mostraba que faltan imagenes: desde entonces el
+  /// catalogo pudo guardar mas, y "Jugar" las cuenta otra vez.
+  void dismissUnavailable() {
+    if (state is TriviaUnavailable) state = const TriviaIdle();
+  }
+
   void answer(TriviaCandidate choice) {
     final current = state;
     if (current is! TriviaPlaying || !_isAsking(current.game)) return;

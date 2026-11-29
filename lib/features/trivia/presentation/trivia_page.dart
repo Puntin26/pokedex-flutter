@@ -21,6 +21,11 @@ class TriviaPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final controller = ref.read(triviaControllerProvider.notifier);
+    // La pestana vive siempre (IndexedStack): al volver a ella, el aviso de
+    // "faltan imagenes" se descarta para contar de nuevo las guardadas.
+    ref.listen(homeTabProvider, (previous, tab) {
+      if (tab == HomeTab.trivia) controller.dismissUnavailable();
+    });
     final body = switch (ref.watch(triviaControllerProvider)) {
       TriviaIdle() => _Message(
         icon: Icons.quiz_outlined,
