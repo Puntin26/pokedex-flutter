@@ -1,0 +1,297 @@
+{
+  "@@locale": "es",
+  "appTitle": "Pokédex",
+  "navCatalog": "Catálogo",
+  "navFavorites": "Favoritos",
+  "navTrivia": "Trivia",
+  "languageMenu": "Idioma",
+  "languageSystem": "Idioma del sistema",
+  "languageSpanish": "Español",
+  "languageEnglish": "English",
+  "statusChecking": "Comprobando conexión...",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "statusServiceUnavailable": "Servicio no disponible",
+  "activitySyncing": "Sincronizando",
+  "activityRetrying": "Reintentando",
+  "noStoredData": "Sin datos guardados",
+  "dataRemote": "Datos remotos",
+  "dataLocal": "Datos locales",
+  "updatedAt": "actualizado {time}",
+  "@updatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staleData": "desactualizado",
+  "outageSimulation": "Simulación: API caída",
+  "retry": "Reintentar",
+  "catalogUpdating": "Actualizando catálogo...",
+  "catalogLoading": "Cargando catálogo...",
+  "catalogEmpty": "No hay Pokémon guardados.",
+  "catalogNoResults": "Ningún Pokémon coincide con la búsqueda o los filtros.",
+  "clearFilters": "Limpiar filtros",
+  "catalogPartial": "Catálogo parcial: {downloaded} de {total} Pokémon descargados. La búsqueda puede no mostrar todos.",
+  "@catalogPartial": {
+    "placeholders": {
+      "downloaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogReadError": "No se pudo leer el catálogo local.",
+  "catalogSyncError": "No se pudo actualizar el catálogo.",
+  "searchByName": "Buscar por nombre",
+  "clearSearch": "Borrar búsqueda",
+  "filterType": "Tipo",
+  "allTypes": "Todos los tipos",
+  "filterGeneration": "Generación",
+  "allGenerations": "Todas las generaciones",
+  "sortBy": "Ordenar por",
+  "sortNumber": "Número",
+  "sortName": "Nombre",
+  "sortBaseTotal": "Total base",
+  "sortDescending": "Orden descendente",
+  "sortAscending": "Orden ascendente",
+  "filterAbility": "Habilidad",
+  "abilityChip": "Habilidad: {name}",
+  "@abilityChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "abilitySelected": "seleccionada",
+  "removeAbilityFilter": "Quitar filtro de habilidad",
+  "missingImage": "Sin imagen",
+  "loadingImage": "Cargando imagen",
+  "imageOf": "Imagen de {name}",
+  "@imageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shinyImageOf": "Imagen shiny de {name}",
+  "@shinyImageOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoritesReadError": "No se pudieron leer los favoritos.",
+  "favoritesLoading": "Cargando favoritos...",
+  "favoriteRemoved": "{name} quitado de favoritos",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Deshacer",
+  "favoritesEmpty": "Aún no tienes favoritos.",
+  "favoritesEmptyHint": "Toca el corazón de un Pokémon en el catálogo para guardarlo aquí.",
+  "goToCatalog": "Ir al catálogo",
+  "removeFavorite": "Quitar {name} de favoritos",
+  "@removeFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addFavorite": "Agregar {name} a favoritos",
+  "@addFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pokemonFallbackTitle": "Pokémon",
+  "share": "Compartir",
+  "detailReadError": "No se pudo leer el detalle guardado.",
+  "detailDownloading": "Descargando el detalle completo...",
+  "detailUpdateFailed": "No se pudo actualizar; se muestran los datos guardados.",
+  "detailMissingFull": "Sin el detalle completo: {reason} Se muestran los datos del catálogo.",
+  "@detailMissingFull": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "detailDownloadingPokemon": "Descargando datos del Pokémon...",
+  "detailNotStored": "Este Pokémon aún no está guardado. {reason}",
+  "@detailNotStored": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "connectToDownload": "Conéctate a Internet para descargarlo.",
+  "shiny": "Shiny",
+  "showNormal": "Ver versión normal",
+  "showShiny": "Ver versión shiny",
+  "forms": "Formas",
+  "baseStats": "Estadísticas base",
+  "shownAfterDetail": "Se muestran al descargar el detalle.",
+  "statSemantics": "{stat}: {value}, {percent} por ciento",
+  "@statSemantics": {
+    "placeholders": {
+      "stat": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statTotal": "Total: {total}",
+  "@statTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "abilities": "Habilidades",
+  "noAbilities": "Sin habilidades registradas.",
+  "hiddenAbility": "Oculta",
+  "matchups": "Debilidades y resistencias",
+  "shownAfterTypeChart": "Se muestran al descargar la tabla de tipos.",
+  "evolutions": "Evoluciones",
+  "noEvolution": "No evoluciona",
+  "notStored": "No está guardado",
+  "openDetail": "Abrir detalle",
+  "facts": "Datos",
+  "height": "Altura",
+  "weight": "Peso",
+  "eggGroups": "Grupos huevo",
+  "none": "Ninguno",
+  "games": "Juegos",
+  "moves": "Movimientos",
+  "allMethods": "Todos",
+  "moveSortLevel": "Orden: nivel",
+  "moveSortName": "Orden: nombre",
+  "noMoves": "Sin movimientos para este filtro.",
+  "moveLevel": "Nivel {level}",
+  "@moveLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "movePower": "Poder {power}",
+  "@movePower": {
+    "placeholders": {
+      "power": {
+        "type": "int"
+      }
+    }
+  },
+  "moveAccuracy": "Precisión {accuracy}",
+  "@moveAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "statHp": "PS",
+  "statAttack": "Ataque",
+  "statDefense": "Defensa",
+  "statSpecialAttack": "At. esp.",
+  "statSpecialDefense": "Def. esp.",
+  "statSpeed": "Velocidad",
+  "methodLevelUp": "Nivel",
+  "methodMachine": "MT",
+  "methodTutor": "Tutor",
+  "methodEgg": "Huevo",
+  "evolutionLevel": "Nivel {level}",
+  "@evolutionLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "evolutionFriendship": "Amistad {value}",
+  "@evolutionFriendship": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "evolutionLevelUp": "Subir de nivel",
+  "evolutionUseItem": "Usar {item}",
+  "@evolutionUseItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionItem": "objeto",
+  "evolutionTrade": "Intercambio",
+  "evolutionTradeWith": "Intercambio con {item}",
+  "@evolutionTradeWith": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "evolutionDay": "de día",
+  "evolutionNight": "de noche",
+  "shareTypes": "Tipo: {types}",
+  "@shareTypes": {
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBaseTotal": "Total base: {total}",
+  "@shareBaseTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shareSource": "Datos de PokeAPI (pokeapi.co)",
+  "failureTimeout": "PokeAPI tardó demasiado en responder.",
+  "failureNetwork": "Sin conexión a Internet.",
+  "failureServiceUnavailable": "PokeAPI no está disponible por ahora.",
+  "failureRateLimited": "Demasiadas solicitudes a PokeAPI; inténtalo más tarde.",
+  "failureInvalidResponse": "PokeAPI respondió datos que no se pudieron leer.",
+  "failureStorage": "No se pudieron leer o guardar los datos locales.",
+  "failureUnknown": "No se pudo descargar.",
+  "triviaTitle": "Trivia",
+  "triviaComingSoon": "La trivia «¿Quién es este Pokémon?» estará disponible pronto.",
+  "typeName": "{type, select, normal{Normal} fighting{Lucha} flying{Volador} poison{Veneno} ground{Tierra} rock{Roca} bug{Bicho} ghost{Fantasma} steel{Acero} fire{Fuego} water{Agua} grass{Planta} electric{Eléctrico} psychic{Psíquico} ice{Hielo} dragon{Dragón} dark{Siniestro} fairy{Hada} stellar{Astral} unknown{Desconocido} shadow{Oscuro} other{{type}}}",
+  "@typeName": {
+    "description": "Nombre visible de un tipo de PokeAPI; otros se muestran tal cual.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -18,6 +18,7 @@ import 'package:pokedex/features/pokemon/domain/pokemon_sync.dart';
 
 import 'fake_detail_source.dart';
 import 'fake_image_store.dart';
+import 'l10n.dart';
 
 class IdleSync implements PokemonSync {
   @override
@@ -79,6 +80,7 @@ class AppHarness {
     double height = 1400,
     double textScale = 1,
     bool online = false,
+    Locale locale = const Locale('es'),
     PokemonDetailSync? detailSync,
   }) async {
     tester.view.physicalSize = Size(width, height);
@@ -104,6 +106,7 @@ class AppHarness {
         ...overrides,
       ],
     );
+    useLocale(tester, locale);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container!,

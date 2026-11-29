@@ -1,0 +1,478 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Pokédex';
+
+  @override
+  String get navCatalog => 'Catálogo';
+
+  @override
+  String get navFavorites => 'Favoritos';
+
+  @override
+  String get navTrivia => 'Trivia';
+
+  @override
+  String get languageMenu => 'Idioma';
+
+  @override
+  String get languageSystem => 'Idioma del sistema';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get statusChecking => 'Comprobando conexión...';
+
+  @override
+  String get statusOnline => 'Online';
+
+  @override
+  String get statusOffline => 'Offline';
+
+  @override
+  String get statusServiceUnavailable => 'Servicio no disponible';
+
+  @override
+  String get activitySyncing => 'Sincronizando';
+
+  @override
+  String get activityRetrying => 'Reintentando';
+
+  @override
+  String get noStoredData => 'Sin datos guardados';
+
+  @override
+  String get dataRemote => 'Datos remotos';
+
+  @override
+  String get dataLocal => 'Datos locales';
+
+  @override
+  String updatedAt(String time) {
+    return 'actualizado $time';
+  }
+
+  @override
+  String get staleData => 'desactualizado';
+
+  @override
+  String get outageSimulation => 'Simulación: API caída';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get catalogUpdating => 'Actualizando catálogo...';
+
+  @override
+  String get catalogLoading => 'Cargando catálogo...';
+
+  @override
+  String get catalogEmpty => 'No hay Pokémon guardados.';
+
+  @override
+  String get catalogNoResults =>
+      'Ningún Pokémon coincide con la búsqueda o los filtros.';
+
+  @override
+  String get clearFilters => 'Limpiar filtros';
+
+  @override
+  String catalogPartial(int downloaded, int total) {
+    return 'Catálogo parcial: $downloaded de $total Pokémon descargados. La búsqueda puede no mostrar todos.';
+  }
+
+  @override
+  String get catalogReadError => 'No se pudo leer el catálogo local.';
+
+  @override
+  String get catalogSyncError => 'No se pudo actualizar el catálogo.';
+
+  @override
+  String get searchByName => 'Buscar por nombre';
+
+  @override
+  String get clearSearch => 'Borrar búsqueda';
+
+  @override
+  String get filterType => 'Tipo';
+
+  @override
+  String get allTypes => 'Todos los tipos';
+
+  @override
+  String get filterGeneration => 'Generación';
+
+  @override
+  String get allGenerations => 'Todas las generaciones';
+
+  @override
+  String get sortBy => 'Ordenar por';
+
+  @override
+  String get sortNumber => 'Número';
+
+  @override
+  String get sortName => 'Nombre';
+
+  @override
+  String get sortBaseTotal => 'Total base';
+
+  @override
+  String get sortDescending => 'Orden descendente';
+
+  @override
+  String get sortAscending => 'Orden ascendente';
+
+  @override
+  String get filterAbility => 'Habilidad';
+
+  @override
+  String abilityChip(String name) {
+    return 'Habilidad: $name';
+  }
+
+  @override
+  String get abilitySelected => 'seleccionada';
+
+  @override
+  String get removeAbilityFilter => 'Quitar filtro de habilidad';
+
+  @override
+  String get missingImage => 'Sin imagen';
+
+  @override
+  String get loadingImage => 'Cargando imagen';
+
+  @override
+  String imageOf(String name) {
+    return 'Imagen de $name';
+  }
+
+  @override
+  String shinyImageOf(String name) {
+    return 'Imagen shiny de $name';
+  }
+
+  @override
+  String get favoritesReadError => 'No se pudieron leer los favoritos.';
+
+  @override
+  String get favoritesLoading => 'Cargando favoritos...';
+
+  @override
+  String favoriteRemoved(String name) {
+    return '$name quitado de favoritos';
+  }
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get favoritesEmpty => 'Aún no tienes favoritos.';
+
+  @override
+  String get favoritesEmptyHint =>
+      'Toca el corazón de un Pokémon en el catálogo para guardarlo aquí.';
+
+  @override
+  String get goToCatalog => 'Ir al catálogo';
+
+  @override
+  String removeFavorite(String name) {
+    return 'Quitar $name de favoritos';
+  }
+
+  @override
+  String addFavorite(String name) {
+    return 'Agregar $name a favoritos';
+  }
+
+  @override
+  String get pokemonFallbackTitle => 'Pokémon';
+
+  @override
+  String get share => 'Compartir';
+
+  @override
+  String get detailReadError => 'No se pudo leer el detalle guardado.';
+
+  @override
+  String get detailDownloading => 'Descargando el detalle completo...';
+
+  @override
+  String get detailUpdateFailed =>
+      'No se pudo actualizar; se muestran los datos guardados.';
+
+  @override
+  String detailMissingFull(String reason) {
+    return 'Sin el detalle completo: $reason Se muestran los datos del catálogo.';
+  }
+
+  @override
+  String get detailDownloadingPokemon => 'Descargando datos del Pokémon...';
+
+  @override
+  String detailNotStored(String reason) {
+    return 'Este Pokémon aún no está guardado. $reason';
+  }
+
+  @override
+  String get connectToDownload => 'Conéctate a Internet para descargarlo.';
+
+  @override
+  String get shiny => 'Shiny';
+
+  @override
+  String get showNormal => 'Ver versión normal';
+
+  @override
+  String get showShiny => 'Ver versión shiny';
+
+  @override
+  String get forms => 'Formas';
+
+  @override
+  String get baseStats => 'Estadísticas base';
+
+  @override
+  String get shownAfterDetail => 'Se muestran al descargar el detalle.';
+
+  @override
+  String statSemantics(String stat, int value, int percent) {
+    return '$stat: $value, $percent por ciento';
+  }
+
+  @override
+  String statTotal(int total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String get abilities => 'Habilidades';
+
+  @override
+  String get noAbilities => 'Sin habilidades registradas.';
+
+  @override
+  String get hiddenAbility => 'Oculta';
+
+  @override
+  String get matchups => 'Debilidades y resistencias';
+
+  @override
+  String get shownAfterTypeChart =>
+      'Se muestran al descargar la tabla de tipos.';
+
+  @override
+  String get evolutions => 'Evoluciones';
+
+  @override
+  String get noEvolution => 'No evoluciona';
+
+  @override
+  String get notStored => 'No está guardado';
+
+  @override
+  String get openDetail => 'Abrir detalle';
+
+  @override
+  String get facts => 'Datos';
+
+  @override
+  String get height => 'Altura';
+
+  @override
+  String get weight => 'Peso';
+
+  @override
+  String get eggGroups => 'Grupos huevo';
+
+  @override
+  String get none => 'Ninguno';
+
+  @override
+  String get games => 'Juegos';
+
+  @override
+  String get moves => 'Movimientos';
+
+  @override
+  String get allMethods => 'Todos';
+
+  @override
+  String get moveSortLevel => 'Orden: nivel';
+
+  @override
+  String get moveSortName => 'Orden: nombre';
+
+  @override
+  String get noMoves => 'Sin movimientos para este filtro.';
+
+  @override
+  String moveLevel(int level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String movePower(int power) {
+    return 'Poder $power';
+  }
+
+  @override
+  String moveAccuracy(int accuracy) {
+    return 'Precisión $accuracy';
+  }
+
+  @override
+  String get statHp => 'PS';
+
+  @override
+  String get statAttack => 'Ataque';
+
+  @override
+  String get statDefense => 'Defensa';
+
+  @override
+  String get statSpecialAttack => 'At. esp.';
+
+  @override
+  String get statSpecialDefense => 'Def. esp.';
+
+  @override
+  String get statSpeed => 'Velocidad';
+
+  @override
+  String get methodLevelUp => 'Nivel';
+
+  @override
+  String get methodMachine => 'MT';
+
+  @override
+  String get methodTutor => 'Tutor';
+
+  @override
+  String get methodEgg => 'Huevo';
+
+  @override
+  String evolutionLevel(int level) {
+    return 'Nivel $level';
+  }
+
+  @override
+  String evolutionFriendship(int value) {
+    return 'Amistad $value';
+  }
+
+  @override
+  String get evolutionLevelUp => 'Subir de nivel';
+
+  @override
+  String evolutionUseItem(String item) {
+    return 'Usar $item';
+  }
+
+  @override
+  String get evolutionItem => 'objeto';
+
+  @override
+  String get evolutionTrade => 'Intercambio';
+
+  @override
+  String evolutionTradeWith(String item) {
+    return 'Intercambio con $item';
+  }
+
+  @override
+  String get evolutionDay => 'de día';
+
+  @override
+  String get evolutionNight => 'de noche';
+
+  @override
+  String shareTypes(String types) {
+    return 'Tipo: $types';
+  }
+
+  @override
+  String shareBaseTotal(int total) {
+    return 'Total base: $total';
+  }
+
+  @override
+  String get shareSource => 'Datos de PokeAPI (pokeapi.co)';
+
+  @override
+  String get failureTimeout => 'PokeAPI tardó demasiado en responder.';
+
+  @override
+  String get failureNetwork => 'Sin conexión a Internet.';
+
+  @override
+  String get failureServiceUnavailable =>
+      'PokeAPI no está disponible por ahora.';
+
+  @override
+  String get failureRateLimited =>
+      'Demasiadas solicitudes a PokeAPI; inténtalo más tarde.';
+
+  @override
+  String get failureInvalidResponse =>
+      'PokeAPI respondió datos que no se pudieron leer.';
+
+  @override
+  String get failureStorage =>
+      'No se pudieron leer o guardar los datos locales.';
+
+  @override
+  String get failureUnknown => 'No se pudo descargar.';
+
+  @override
+  String get triviaTitle => 'Trivia';
+
+  @override
+  String get triviaComingSoon =>
+      'La trivia «¿Quién es este Pokémon?» estará disponible pronto.';
+
+  @override
+  String typeName(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'normal': 'Normal',
+      'fighting': 'Lucha',
+      'flying': 'Volador',
+      'poison': 'Veneno',
+      'ground': 'Tierra',
+      'rock': 'Roca',
+      'bug': 'Bicho',
+      'ghost': 'Fantasma',
+      'steel': 'Acero',
+      'fire': 'Fuego',
+      'water': 'Agua',
+      'grass': 'Planta',
+      'electric': 'Eléctrico',
+      'psychic': 'Psíquico',
+      'ice': 'Hielo',
+      'dragon': 'Dragón',
+      'dark': 'Siniestro',
+      'fairy': 'Hada',
+      'stellar': 'Astral',
+      'unknown': 'Desconocido',
+      'shadow': 'Oscuro',
+      'other': '$type',
+    });
+    return '$_temp0';
+  }
+}

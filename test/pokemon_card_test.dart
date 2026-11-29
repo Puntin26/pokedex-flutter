@@ -9,6 +9,7 @@ import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
 
 import 'support/fake_image_store.dart';
+import 'support/l10n.dart';
 
 Pokemon pokemon({String? imageUrl, bool twoTypes = true}) => Pokemon(
   id: 10001,
@@ -58,6 +59,9 @@ void main() {
     await tester.pumpWidget(
       scoped(
         MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: PokemonCard(
               pokemon: pokemon(
@@ -90,6 +94,9 @@ void main() {
     await tester.pumpWidget(
       scoped(
         MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: PokemonCard(pokemon: pokemon(imageUrl: url)),
           ),
@@ -112,6 +119,9 @@ void main() {
     await tester.pumpWidget(
       scoped(
         MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: PokemonCard(pokemon: pokemon())),
         ),
       ),
@@ -119,8 +129,8 @@ void main() {
     expect(find.text('#1'), findsOneWidget);
     expect(find.text('#10001'), findsNothing);
     expect(find.text('bulbasaur'), findsOneWidget);
-    expect(find.text('grass'), findsOneWidget);
-    expect(find.text('poison'), findsOneWidget);
+    expect(find.text('Planta'), findsOneWidget);
+    expect(find.text('Veneno'), findsOneWidget);
     expect(find.text('Sin imagen'), findsOneWidget);
     expect(find.byType(Image), findsNothing);
   });
@@ -132,6 +142,9 @@ void main() {
     await tester.pumpWidget(
       scoped(
         MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: PokemonCard(
               pokemon: pokemon(imageUrl: 'https://example.com/missing.png'),
@@ -156,6 +169,9 @@ void main() {
     await tester.pumpWidget(
       scoped(
         MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
             child: Scaffold(
@@ -168,7 +184,7 @@ void main() {
       ),
     );
     expect(find.byType(Chip), findsOneWidget);
-    expect(find.text('grass'), findsOneWidget);
+    expect(find.text('Planta'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

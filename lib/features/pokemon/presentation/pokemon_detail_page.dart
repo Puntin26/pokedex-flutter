@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/share_provider.dart';
 import '../../../core/domain/sync_failure.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
 import 'detail_labels.dart';
@@ -62,15 +63,21 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     final detail = ref.watch(pokemonDetailProvider(widget.pokemonId));
     final sync = ref.watch(detailSyncControllerProvider(widget.pokemonId));
     final pokemon = detail.value?.pokemon;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(pokemon == null ? 'Pokemon' : displayName(pokemon.name)),
+        title: Text(
+          pokemon == null
+              ? l10n.pokemonFallbackTitle
+              : displayName(pokemon.name),
+        ),
         actions: [
           if (pokemon != null) ...[
             IconButton(
-              tooltip: 'Compartir',
+              tooltip: l10n.share,
               icon: const Icon(Icons.share),
-              onPressed: () => ref.read(shareTextProvider)(shareText(pokemon)),
+              onPressed: () =>
+                  ref.read(shareTextProvider)(shareText(l10n, pokemon)),
             ),
             ?widget.action?.call(pokemon),
           ],
@@ -81,7 +88,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           AsyncData(value: final PokemonDetail value) => _content(value, sync),
           AsyncData() => _notStored(sync),
           AsyncError() => _message(
-            'No se pudo leer el detalle guardado.',
+            l10n.detailReadError,
             onRetry: () =>
                 ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
           ),
@@ -121,26 +128,26 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
   // Estado de la descarga sin tapar lo que ya se ve (IND-07).
   Widget _syncNotice(PokemonDetail detail, AsyncValue<void> sync) {
+    final l10n = context.l10n;
     if (sync.isLoading && !detail.hasFullDetail) {
-      return const Padding(
-        padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Row(
           children: [
-            SizedBox.square(
+            const SizedBox.square(
               dimension: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: 12),
-            Expanded(child: Text('Descargando el detalle completo...')),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l10n.detailDownloading)),
           ],
         ),
       );
     }
     if (!sync.hasError) return const SizedBox.shrink();
     final text = detail.hasFullDetail
-        ? 'No se pudo actualizar; se muestran los datos guardados.'
-        : 'Sin el detalle completo: ${_failureText(sync.error)} '
-              'Se muestran los datos del catalogo.';
+        ? l10n.detailUpdateFailed
+        : l10n.detailMissingFull(_failureText(sync.error));
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: Row(
@@ -148,7 +155,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           const Icon(Icons.info_outline, size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(text)),
-          TextButton(onPressed: _retry, child: const Text('Reintentar')),
+          TextButton(onPressed: _retry, child: Text(l10n.retry)),
         ],
       ),
     );
@@ -157,19 +164,19 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
   // Ni siquiera el catalogo lo tiene (PA-02 sin conexion o con error).
   Widget _notStored(AsyncValue<void> sync) {
     if (sync.isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Descargando datos del Pokemon...'),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(context.l10n.detailDownloadingPokemon),
           ],
         ),
       );
     }
     return _message(
-      'Este Pokemon aun no esta guardado. ${_failureText(sync.error)}',
+      context.l10n.detailNotStored(_failureText(sync.error)),
       onRetry: _retry,
     );
   }
@@ -182,7 +189,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(text, textAlign: TextAlign.center),
-            TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
           ],
         ),
       ),
@@ -191,8 +198,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
 
   String _failureText(Object? error) => switch (error) {
     SyncFailure(kind: SyncFailureKind.network) =>
-      'Conectate a Internet para descargarlo.',
-    SyncFailure(:final message) => message,
-    _ => 'No se pudo descargar.',
+      context.l10n.connectToDownload,
+    _ => failureMessage(context.l10n, error),
   };
 }

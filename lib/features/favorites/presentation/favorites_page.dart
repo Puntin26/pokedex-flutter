@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/home_shell.dart';
+import '../../../l10n/l10n.dart';
 import '../../pokemon/presentation/pokemon_card.dart';
 import '../../pokemon/presentation/pokemon_detail_page.dart';
 import '../domain/favorite.dart';
@@ -15,7 +16,7 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Favoritos')),
+      appBar: AppBar(title: Text(context.l10n.navFavorites)),
       body: const SafeArea(child: FavoritesPageBody()),
     );
   }
@@ -26,6 +27,7 @@ class FavoritesPageBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return switch (ref.watch(favoritesProvider)) {
       AsyncData(:final value) when value.isEmpty => const _EmptyFavorites(),
       AsyncData(:final value) => ListView.builder(
@@ -56,21 +58,21 @@ class FavoritesPageBody extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('No se pudieron leer los favoritos.'),
+            Text(l10n.favoritesReadError),
             TextButton(
               onPressed: () => ref.invalidate(favoritesProvider),
-              child: const Text('Reintentar'),
+              child: Text(l10n.retry),
             ),
           ],
         ),
       ),
-      _ => const Center(
+      _ => Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Cargando favoritos...'),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(l10n.favoritesLoading),
           ],
         ),
       ),
@@ -79,12 +81,13 @@ class FavoritesPageBody extends ConsumerWidget {
 
   // La tarjeta desaparece al quitarla; "Deshacer" evita perderla por un toque.
   void _offerUndo(BuildContext context, WidgetRef ref, Favorite favorite) {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
-        content: Text('${favorite.pokemon.name} quitado de favoritos'),
+        content: Text(l10n.favoriteRemoved(favorite.pokemon.name)),
         action: SnackBarAction(
-          label: 'Deshacer',
+          label: l10n.undo,
           onPressed: () =>
               ref.read(favoritesControllerProvider).restore(favorite),
         ),
@@ -98,6 +101,7 @@ class _EmptyFavorites extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -106,15 +110,12 @@ class _EmptyFavorites extends ConsumerWidget {
           children: [
             const Icon(Icons.favorite_border, size: 48),
             const SizedBox(height: 12),
-            const Text('Aun no tienes favoritos.', textAlign: TextAlign.center),
-            const Text(
-              'Toca el corazon de un Pokemon en el catalogo para guardarlo aqui.',
-              textAlign: TextAlign.center,
-            ),
+            Text(l10n.favoritesEmpty, textAlign: TextAlign.center),
+            Text(l10n.favoritesEmptyHint, textAlign: TextAlign.center),
             TextButton(
               onPressed: () =>
                   ref.read(homeTabProvider.notifier).select(HomeTab.catalog),
-              child: const Text('Ir al catalogo'),
+              child: Text(l10n.goToCatalog),
             ),
           ],
         ),

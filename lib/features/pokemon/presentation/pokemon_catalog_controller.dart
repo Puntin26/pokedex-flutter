@@ -75,16 +75,18 @@ final pokemonCatalogStateProvider = Provider<PokemonCatalogState>((ref) {
   final metadata = ref.watch(catalogMetadataProvider);
   final sync = ref.watch(catalogSyncControllerProvider);
   final pokemon = catalog.value ?? const <Pokemon>[];
-  String? errorMessage;
+  CatalogError? error;
+  SyncFailure? failure;
   if (catalog.hasError || metadata.hasError) {
-    errorMessage = 'No se pudo leer el catalogo local.';
+    error = CatalogError.localRead;
   } else if (sync.hasError) {
-    final error = sync.error;
-    errorMessage = error is SyncFailure
-        ? error.message
-        : 'No se pudo actualizar el catalogo.';
+    error = CatalogError.sync;
+    failure = switch (sync.error) {
+      final SyncFailure value => value,
+      _ => null,
+    };
   } else if (!sync.isLoading && metadata.value?.status == SyncStatus.failed) {
-    errorMessage = 'No se pudo actualizar el catalogo.';
+    error = CatalogError.sync;
   }
   final isSyncing =
       sync.isLoading ||
@@ -99,7 +101,7 @@ final pokemonCatalogStateProvider = Provider<PokemonCatalogState>((ref) {
   } else if (isFiltered && hasLocalData && !catalog.isLoading) {
     // Hay Pokemon guardados; solo que ninguno coincide.
     status = PokemonCatalogStatus.noResults;
-  } else if (errorMessage != null) {
+  } else if (error != null) {
     status = PokemonCatalogStatus.error;
   } else if (catalog.isLoading || isSyncing) {
     status = PokemonCatalogStatus.loading;
@@ -113,7 +115,8 @@ final pokemonCatalogStateProvider = Provider<PokemonCatalogState>((ref) {
     status: status,
     pokemon: pokemon,
     isSyncing: isSyncing,
-    errorMessage: errorMessage,
+    error: error,
+    failure: failure,
     partialDownloaded: partial ? progress.nextOffset : null,
     partialTotal: partial ? total : null,
   );

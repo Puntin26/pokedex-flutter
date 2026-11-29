@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/language_menu.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
 import 'catalog_filter_bar.dart';
 import 'catalog_query_controller.dart';
@@ -18,24 +20,37 @@ class PokemonPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(pokemonCatalogStateProvider);
+    final l10n = context.l10n;
+    final error = switch (catalog.error) {
+      CatalogError.localRead => l10n.catalogReadError,
+      CatalogError.sync when catalog.failure != null => failureMessage(
+        l10n,
+        catalog.failure,
+      ),
+      CatalogError.sync => l10n.catalogSyncError,
+      null => null,
+    };
     void retry() {
       ref.read(catalogSyncControllerProvider.notifier).retry();
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokedex')),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: const [LanguageMenu()],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            if (catalog.errorMessage != null)
+            if (error != null)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   children: [
-                    Text(catalog.errorMessage!, textAlign: TextAlign.center),
+                    Text(error, textAlign: TextAlign.center),
                     TextButton(
                       onPressed: catalog.isSyncing ? null : retry,
-                      child: const Text('Reintentar'),
+                      child: Text(l10n.retry),
                     ),
                   ],
                 ),
@@ -49,12 +64,13 @@ class PokemonPage extends ConsumerWidget {
                 total: catalog.partialTotal!,
               ),
             if (catalog.isSyncing && catalog.pokemon.isNotEmpty)
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: Text('Actualizando catalogo...'),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(l10n.catalogUpdating),
               ),
             Expanded(
               child: _catalogBody(
+                l10n,
                 catalog,
                 retry,
                 () => ref.read(catalogQueryProvider.notifier).clearFilters(),
@@ -67,6 +83,7 @@ class PokemonPage extends ConsumerWidget {
   }
 
   Widget _catalogBody(
+    AppLocalizations l10n,
     PokemonCatalogState catalog,
     VoidCallback retry,
     VoidCallback clearFilters,
@@ -79,26 +96,23 @@ class PokemonPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Ningun Pokemon coincide con la busqueda o los filtros.',
-                  textAlign: TextAlign.center,
-                ),
+                Text(l10n.catalogNoResults, textAlign: TextAlign.center),
                 TextButton(
                   onPressed: clearFilters,
-                  child: const Text('Limpiar filtros'),
+                  child: Text(l10n.clearFilters),
                 ),
               ],
             ),
           ),
         );
       case PokemonCatalogStatus.loading:
-        return const Center(
+        return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Cargando catalogo...'),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(l10n.catalogLoading),
             ],
           ),
         );
@@ -107,13 +121,13 @@ class PokemonPage extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('No hay Pokemon guardados.'),
-              TextButton(onPressed: retry, child: const Text('Reintentar')),
+              Text(l10n.catalogEmpty),
+              TextButton(onPressed: retry, child: Text(l10n.retry)),
             ],
           ),
         );
       case PokemonCatalogStatus.error:
-        return const Center(child: Text('No hay Pokemon guardados.'));
+        return Center(child: Text(l10n.catalogEmpty));
       case PokemonCatalogStatus.data:
         // Se construyen solo las tarjetas cercanas a la parte visible.
         return ListView.builder(
@@ -157,12 +171,7 @@ class _PartialCatalogNotice extends StatelessWidget {
         children: [
           const Icon(Icons.info_outline, size: 20),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Catalogo parcial: $downloaded de $total Pokemon descargados. '
-              'La busqueda puede no mostrar todos.',
-            ),
-          ),
+          Expanded(child: Text(context.l10n.catalogPartial(downloaded, total))),
         ],
       ),
     );

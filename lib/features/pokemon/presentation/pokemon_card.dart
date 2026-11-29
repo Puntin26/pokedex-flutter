@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
+import 'catalog_filter_bar.dart' show typeLabel;
 import 'pokemon_image.dart';
 
 class PokemonCard extends StatelessWidget {
@@ -21,7 +23,8 @@ class PokemonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = SizedBox(width: 88, height: 88, child: _image());
+    final l10n = context.l10n;
+    final image = SizedBox(width: 88, height: 88, child: _image(l10n));
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -45,7 +48,7 @@ class PokemonCard extends StatelessWidget {
                       spacing: 6,
                       children: [
                         for (final type in pokemon.types)
-                          Chip(label: Text(type.type.name)),
+                          Chip(label: Text(typeLabel(l10n, type.type))),
                       ],
                     ),
                   ],
@@ -59,29 +62,29 @@ class PokemonCard extends StatelessWidget {
     );
   }
 
-  Widget _image() => PokemonImage(
+  Widget _image(AppLocalizations l10n) => PokemonImage(
     url: pokemon.imageUrl,
     cacheWidth: 176,
-    semanticLabel: 'Imagen de ${pokemon.name}',
-    placeholder: const Center(
+    semanticLabel: l10n.imageOf(pokemon.name),
+    placeholder: Center(
       child: Icon(
         Icons.image_outlined,
         size: 32,
-        semanticLabel: 'Cargando imagen',
+        semanticLabel: l10n.loadingImage,
       ),
     ),
-    fallback: _missingImage(),
+    fallback: _missingImage(l10n),
   );
 
-  Widget _missingImage() {
-    return const Center(
+  Widget _missingImage(AppLocalizations l10n) {
+    return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.image_not_supported_outlined, size: 32),
-            Text('Sin imagen'),
+            const Icon(Icons.image_not_supported_outlined, size: 32),
+            Text(l10n.missingImage),
           ],
         ),
       ),

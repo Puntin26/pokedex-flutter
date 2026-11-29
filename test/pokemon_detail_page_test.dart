@@ -133,6 +133,7 @@ void main() {
     );
     expect(inDetail(find.text('0.3 m')), findsOneWidget);
     expect(inDetail(find.text('6.5 kg')), findsOneWidget);
+    // Egg group (dato de PokeAPI, sin traducir), no el tipo Tierra.
     expect(inDetail(find.text('Ground')), findsOneWidget);
   });
 
@@ -152,7 +153,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: section, matching: find.text('Fighting')),
+        find.descendant(of: section, matching: find.text('Lucha')),
         findsOneWidget,
       );
       expect(
@@ -160,7 +161,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(of: section, matching: find.text('Ghost')),
+        find.descendant(of: section, matching: find.text('Fantasma')),
         findsOneWidget,
       );
     },
@@ -177,7 +178,7 @@ void main() {
     await openFromCatalog(tester, 'eevee');
 
     expect(inDetail(find.text('Usar Water stone')), findsOneWidget);
-    expect(inDetail(find.text('Amistad 160 de dia')), findsOneWidget);
+    expect(inDetail(find.text('Amistad 160 de día')), findsOneWidget);
     expect(inDetail(find.text('Subir de nivel')), findsOneWidget);
 
     await tester.tap(inDetail(find.widgetWithText(ActionChip, 'Vaporeon')));
@@ -274,7 +275,8 @@ void main() {
     await navigate(tester);
     expect(find.widgetWithText(AppBar, 'Eevee starter'), findsOneWidget);
     // Reemplaza la pantalla: atras vuelve al catalogo, no a la otra forma.
-    await tester.pageBack();
+    // pageBack busca el tooltip en ingles; en espanol es "Atras".
+    await tester.tap(find.byType(BackButton));
     await navigate(tester);
     expect(find.byType(PokemonDetailPage), findsNothing);
   });
@@ -295,11 +297,11 @@ void main() {
     await mount(tester, online: false);
     await push(tester, 25);
     expect(
-      inDetail(find.textContaining('Este Pokemon aun no esta guardado')),
+      inDetail(find.textContaining('Este Pokémon aún no está guardado')),
       findsOneWidget,
     );
     expect(
-      inDetail(find.textContaining('Conectate a Internet')),
+      inDetail(find.textContaining('Conéctate a Internet')),
       findsOneWidget,
     );
     expect(inDetail(find.text('Reintentar')), findsOneWidget);
@@ -315,7 +317,7 @@ void main() {
     await openFromCatalog(tester, 'eevee');
     expect(inDetail(find.text('#133 Eevee')), findsOneWidget);
     expect(
-      inDetail(find.textContaining('Se muestran los datos del catalogo')),
+      inDetail(find.textContaining('Se muestran los datos del catálogo')),
       findsOneWidget,
     );
     expect(
@@ -345,7 +347,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await app.settle(tester);
-    await tester.pageBack();
+    // pageBack busca el tooltip en ingles; en espanol es "Atras".
+    await tester.tap(find.byType(BackButton));
     await navigate(tester);
     // El catalogo refleja el favorito sin recargar (RF-FAV-04).
     expect(find.bySemanticsLabel('Quitar eevee de favoritos'), findsOneWidget);

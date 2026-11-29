@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../pokemon/domain/pokemon.dart';
 import 'favorites_providers.dart';
 
@@ -20,8 +21,8 @@ class FavoriteButton extends ConsumerWidget {
     // Respeta "reducir animaciones" del sistema.
     final animate = !MediaQuery.disableAnimationsOf(context);
     final label = isFavorite
-        ? 'Quitar ${pokemon.name} de favoritos'
-        : 'Agregar ${pokemon.name} a favoritos';
+        ? context.l10n.removeFavorite(pokemon.name)
+        : context.l10n.addFavorite(pokemon.name);
     return IconButton(
       tooltip: label,
       onPressed: () async {

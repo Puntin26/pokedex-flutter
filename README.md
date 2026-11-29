@@ -28,6 +28,7 @@ La primera instalacion requiere Internet para descargar dependencias. Si se camb
 - connectivity_plus: detecta cambios de red, se complementa con una consulta al servicio.
 - share_plus: abre la hoja de compartir del sistema desde el detalle (RF-DET-10). Se eligio porque es el plugin oficial de la comunidad Flutter (Flutter Favorite) para Android e iOS; implementarlo a mano exigiria codigo nativo por plataforma.
 - path_provider: da el directorio de soporte de la app donde se guardan las imagenes para verlas offline (OF-08, PS-08). Es el plugin oficial del equipo de Flutter y ya llegaba como dependencia de drift_flutter; obtener esa ruta a mano exigiria codigo nativo por plataforma.
+- flutter_localizations e intl: textos en espanol e ingles desde archivos ARB (`lib/l10n/`), obligatorio para la trivia (RF-TRV-06) y aplicado a toda la app (RF-COM-05). Son el mecanismo oficial de Flutter (`flutter gen-l10n`); intl formatea los textos con parametros.
 - drift_dev y build_runner: generan el codigo de la base. flutter_test y flutter_lints: pruebas y analisis.
 
 Las versiones estan fijadas en `pubspec.lock`.
@@ -70,6 +71,12 @@ Se consulta `https://graphql.pokeapi.co/v1beta2` con `noCache`, paginas de 100 r
 La primera carga intenta descargar todo el catalogo sin bloquear la pantalla. El offset avanza por la cantidad guardada y termina al alcanzar el total. Una descarga incompleta reanuda el progreso confirmado, una completa comienza desde cero al actualizar. Reintentar permite recuperarse de un fallo y solicita reinicio si la respuesta era invalida.
 
 La instancia compartida del coordinador evita descargas simultaneas y libera el bloqueo en `finally`. Una respuesta fallida o incompleta no se guarda, si falla la transaccion, se revierte la pagina. Los datos anteriores se conservan. La paginacion por offset no garantiza una version fija del servidor y no elimina registros locales ausentes del remoto.
+
+## Idiomas
+
+La app esta en espanol e ingles. Sigue el idioma del sistema; si no es ninguno de los dos, usa espanol. El boton de idioma del catalogo permite elegir Espanol, English o el del sistema, y la eleccion se guarda en `app_setting` (sobrevive al reinicio).
+
+Los textos viven en `lib/l10n/app_es.arb` (plantilla) y `app_en.arb`; `flutter gen-l10n` genera `app_localizations*.dart`, que no se edita a mano. Los nombres de los tipos se traducen; los de Pokemon, habilidades, movimientos y egg groups se muestran como los da PokeAPI. Los errores de sincronizacion se muestran segun su tipo (sin red, timeout, servicio caido...), traducidos; el texto interno de `SyncFailure` queda para la consola.
 
 ## Conectividad e imagenes
 

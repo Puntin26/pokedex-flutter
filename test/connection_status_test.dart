@@ -11,6 +11,8 @@ import 'package:pokedex/core/connectivity/connection_monitor.dart';
 import 'package:pokedex/core/domain/sync_activity.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_catalog_controller.dart';
 
+import 'support/l10n.dart';
+
 void main() {
   late StreamController<bool> changes;
   late bool network;
@@ -52,7 +54,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container!,
-        child: const MaterialApp(home: Scaffold(body: ConnectionIndicator())),
+        child: localizedApp(const Scaffold(body: ConnectionIndicator())),
       ),
     );
     await tester.pump();
@@ -103,7 +105,7 @@ void main() {
     final pending = Completer<bool>();
     service = () => pending.future;
     await mount(tester);
-    expect(find.text('Comprobando conexion...'), findsOneWidget);
+    expect(find.text('Comprobando conexión...'), findsOneWidget);
     changes.add(false);
     await tester.pump();
     await tester.pump();

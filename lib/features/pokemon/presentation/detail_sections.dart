@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../domain/move_query.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
 import '../domain/type_matchups.dart';
-import 'catalog_filter_bar.dart' show generationLabel;
+import 'catalog_filter_bar.dart' show generationLabel, typeLabel;
 import 'detail_labels.dart';
 import 'pokemon_detail_providers.dart';
 import 'pokemon_image.dart';
@@ -59,6 +60,7 @@ class DetailHeader extends StatelessWidget {
     final shiny = pokemon.shinyImageUrl;
     final url = showShiny && shiny != null ? shiny : pokemon.imageUrl;
     final generation = pokemon.species?.generation;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Column(
@@ -73,13 +75,13 @@ class DetailHeader extends StatelessWidget {
                 url: url,
                 cacheWidth: 440,
                 semanticLabel: showShiny
-                    ? 'Imagen shiny de ${displayName(pokemon.name)}'
-                    : 'Imagen de ${displayName(pokemon.name)}',
-                placeholder: const Center(
+                    ? l10n.shinyImageOf(displayName(pokemon.name))
+                    : l10n.imageOf(displayName(pokemon.name)),
+                placeholder: Center(
                   child: Icon(
                     Icons.image_outlined,
                     size: 48,
-                    semanticLabel: 'Cargando imagen',
+                    semanticLabel: l10n.loadingImage,
                   ),
                 ),
                 fallback: const Center(
@@ -100,7 +102,7 @@ class DetailHeader extends StatelessWidget {
             alignment: WrapAlignment.center,
             children: [
               for (final slot in pokemon.types)
-                Chip(label: Text(displayName(slot.type.name))),
+                Chip(label: Text(typeLabel(l10n, slot.type))),
               if (generation != null)
                 Chip(
                   avatar: const Icon(Icons.public, size: 18),
@@ -111,14 +113,14 @@ class DetailHeader extends StatelessWidget {
           if (shiny != null)
             FilterChip(
               avatar: const Icon(Icons.auto_awesome, size: 18),
-              label: const Text('Shiny'),
-              tooltip: showShiny ? 'Ver version normal' : 'Ver version shiny',
+              label: Text(l10n.shiny),
+              tooltip: showShiny ? l10n.showNormal : l10n.showShiny,
               selected: showShiny,
               onSelected: (_) => onToggleShiny(),
             ),
           if (detail.forms.length > 1) ...[
             const SizedBox(height: 8),
-            Text('Formas', style: Theme.of(context).textTheme.labelLarge),
+            Text(l10n.forms, style: Theme.of(context).textTheme.labelLarge),
             Wrap(
               spacing: 8,
               alignment: WrapAlignment.center,
@@ -148,10 +150,11 @@ class StatsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (detail.stats.isEmpty) {
-      return const DetailSection(
-        title: 'Estadisticas base',
-        child: Text('Se muestran al descargar el detalle.'),
+      return DetailSection(
+        title: l10n.baseStats,
+        child: Text(l10n.shownAfterDetail),
       );
     }
     final total = detail.stats.fold<int>(
@@ -159,19 +162,22 @@ class StatsSection extends StatelessWidget {
       (sum, stat) => sum + stat.baseValue,
     );
     return DetailSection(
-      title: 'Estadisticas base',
+      title: l10n.baseStats,
       child: Column(
         children: [
           for (final stat in detail.stats)
             Semantics(
-              label:
-                  '${statLabel(stat)}: ${stat.baseValue}, ${statPercent(stat)} por ciento',
+              label: l10n.statSemantics(
+                statLabel(l10n, stat),
+                stat.baseValue,
+                statPercent(stat),
+              ),
               excludeSemantics: true,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    SizedBox(width: 88, child: Text(statLabel(stat))),
+                    SizedBox(width: 88, child: Text(statLabel(l10n, stat))),
                     SizedBox(
                       width: 40,
                       child: Text(
@@ -200,7 +206,7 @@ class StatsSection extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: Text(
-              'Total: $total',
+              l10n.statTotal(total),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -218,10 +224,11 @@ class AbilitiesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return DetailSection(
-      title: 'Habilidades',
+      title: l10n.abilities,
       child: abilities.isEmpty
-          ? const Text('Sin habilidades registradas.')
+          ? Text(l10n.noAbilities)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -240,8 +247,8 @@ class AbilitiesSection extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             if (entry.isHidden)
-                              const Chip(
-                                label: Text('Oculta'),
+                              Chip(
+                                label: Text(l10n.hiddenAbility),
                                 visualDensity: VisualDensity.compact,
                               ),
                           ],
@@ -273,14 +280,15 @@ class MatchupsSection extends ConsumerWidget {
             chart.rows,
             chart.types,
           );
+    final l10n = context.l10n;
     if (matchups == null || matchups.isEmpty) {
-      return const DetailSection(
-        title: 'Debilidades y resistencias',
-        child: Text('Se muestran al descargar la tabla de tipos.'),
+      return DetailSection(
+        title: l10n.matchups,
+        child: Text(l10n.shownAfterTypeChart),
       );
     }
     return DetailSection(
-      title: 'Debilidades y resistencias',
+      title: l10n.matchups,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -305,7 +313,7 @@ class MatchupsSection extends ConsumerWidget {
                         children: [
                           for (final type in matchups.typesWith(multiplier))
                             Chip(
-                              label: Text(displayName(type.name)),
+                              label: Text(typeLabel(l10n, type)),
                               visualDensity: VisualDensity.compact,
                             ),
                         ],
@@ -333,16 +341,17 @@ class EvolutionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!detail.hasFullDetail && detail.evolutions.isEmpty) {
-      return const DetailSection(
-        title: 'Evoluciones',
-        child: Text('Se muestran al descargar el detalle.'),
+      return DetailSection(
+        title: l10n.evolutions,
+        child: Text(l10n.shownAfterDetail),
       );
     }
     if (detail.evolutions.isEmpty) {
-      return const DetailSection(
-        title: 'Evoluciones',
-        child: Text('No evoluciona'),
+      return DetailSection(
+        title: l10n.evolutions,
+        child: Text(l10n.noEvolution),
       );
     }
     final members = {
@@ -355,7 +364,7 @@ class EvolutionSection extends StatelessWidget {
       return ActionChip(
         label: Text(displayName(member?.name ?? '#$speciesId')),
         avatar: isCurrent ? const Icon(Icons.place, size: 18) : null,
-        tooltip: pokemonId == null ? 'No esta guardado' : 'Abrir detalle',
+        tooltip: pokemonId == null ? l10n.notStored : l10n.openDetail,
         onPressed: pokemonId == null || isCurrent
             ? null
             : () => onOpen(pokemonId),
@@ -363,7 +372,7 @@ class EvolutionSection extends StatelessWidget {
     }
 
     return DetailSection(
-      title: 'Evoluciones',
+      title: l10n.evolutions,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -378,7 +387,7 @@ class EvolutionSection extends StatelessWidget {
                   memberChip(step.fromSpeciesId),
                   const Icon(Icons.arrow_forward, size: 18),
                   memberChip(step.toSpeciesId),
-                  Text(evolutionTrigger(step)),
+                  Text(evolutionTrigger(l10n, step)),
                 ],
               ),
             ),
@@ -397,20 +406,21 @@ class MetadataSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pokemon = detail.pokemon;
+    final l10n = context.l10n;
     final eggGroups = detail.eggGroups.isEmpty
-        ? (detail.hasFullDetail ? 'Ninguno' : '-')
+        ? (detail.hasFullDetail ? l10n.none : '-')
         : detail.eggGroups.map((group) => displayName(group.name)).join(', ');
     return DetailSection(
-      title: 'Datos',
+      title: l10n.facts,
       child: Wrap(
         spacing: 24,
         runSpacing: 8,
         children: [
-          _Fact(label: 'Altura', value: formatHeight(pokemon.height)),
-          _Fact(label: 'Peso', value: formatWeight(pokemon.weight)),
-          _Fact(label: 'Egg groups', value: eggGroups),
+          _Fact(label: l10n.height, value: formatHeight(pokemon.height)),
+          _Fact(label: l10n.weight, value: formatWeight(pokemon.weight)),
+          _Fact(label: l10n.eggGroups, value: eggGroups),
           if (detail.versionGroups.isNotEmpty)
-            _Fact(label: 'Juegos', value: '${detail.versionGroups.length}'),
+            _Fact(label: l10n.games, value: '${detail.versionGroups.length}'),
         ],
       ),
     );
@@ -457,11 +467,12 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
   @override
   Widget build(BuildContext context) {
     final groups = widget.detail.versionGroups;
+    final l10n = context.l10n;
     if (groups.isEmpty) {
-      return const SliverToBoxAdapter(
+      return SliverToBoxAdapter(
         child: DetailSection(
-          title: 'Movimientos',
-          child: Text('Se muestran al descargar el detalle.'),
+          title: l10n.moves,
+          child: Text(l10n.shownAfterDetail),
         ),
       );
     }
@@ -484,7 +495,7 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
       slivers: [
         SliverToBoxAdapter(
           child: DetailSection(
-            title: 'Movimientos',
+            title: l10n.moves,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -509,14 +520,14 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    for (final entry in learnMethodLabels.entries)
+                    for (final method in learnMethods)
                       ChoiceChip(
-                        label: Text(entry.value),
-                        selected: _method == entry.key,
-                        onSelected: (_) => setState(() => _method = entry.key),
+                        label: Text(learnMethodLabel(l10n, method)),
+                        selected: _method == method,
+                        onSelected: (_) => setState(() => _method = method),
                       ),
                     ChoiceChip(
-                      label: const Text('Todos'),
+                      label: Text(l10n.allMethods),
                       selected: _method == null,
                       onSelected: (_) => setState(() => _method = null),
                     ),
@@ -525,8 +536,8 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                       icon: const Icon(Icons.sort),
                       label: Text(
                         _sort == MoveSort.level
-                            ? 'Orden: nivel'
-                            : 'Orden: nombre',
+                            ? l10n.moveSortLevel
+                            : l10n.moveSortName,
                       ),
                       onPressed: () => setState(
                         () => _sort = _sort == MoveSort.level
@@ -537,9 +548,9 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                   ],
                 ),
                 if (moves.hasValue && items.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('Sin movimientos para este filtro.'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(l10n.noMoves),
                   ),
               ],
             ),
@@ -550,13 +561,11 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
           itemBuilder: (context, index) {
             final move = items[index];
             final details = [
-              if (move.learnMethod == 'level-up') 'Nivel ${move.level}',
-              if (_method == null)
-                learnMethodLabels[move.learnMethod] ??
-                    displayName(move.learnMethod),
-              if (move.type != null) displayName(move.type!.name),
-              if (move.power != null) 'Poder ${move.power}',
-              if (move.accuracy != null) 'Precision ${move.accuracy}',
+              if (move.learnMethod == 'level-up') l10n.moveLevel(move.level),
+              if (_method == null) learnMethodLabel(l10n, move.learnMethod),
+              if (move.type != null) typeLabel(l10n, move.type!),
+              if (move.power != null) l10n.movePower(move.power!),
+              if (move.accuracy != null) l10n.moveAccuracy(move.accuracy!),
             ];
             return ListTile(
               dense: true,

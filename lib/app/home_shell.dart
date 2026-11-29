@@ -5,6 +5,7 @@ import '../features/favorites/presentation/favorite_button.dart';
 import '../features/favorites/presentation/favorites_page.dart';
 import '../features/pokemon/presentation/pokemon_page.dart';
 import '../features/trivia/presentation/trivia_page.dart';
+import '../l10n/l10n.dart';
 
 enum HomeTab { catalog, favorites, trivia }
 
@@ -29,6 +30,7 @@ class HomeShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(homeTabProvider);
     final tabs = ref.read(homeTabProvider.notifier);
+    final l10n = context.l10n;
     return PopScope(
       // "Atras" desde Favoritos o Trivia vuelve al catalogo antes de salir.
       canPop: tab == HomeTab.catalog,
@@ -51,21 +53,21 @@ class HomeShell extends ConsumerWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab.index,
           onDestinationSelected: (index) => tabs.select(HomeTab.values[index]),
-          destinations: const [
+          destinations: [
             NavigationDestination(
-              icon: Icon(Icons.catching_pokemon_outlined),
-              selectedIcon: Icon(Icons.catching_pokemon),
-              label: 'Catalogo',
+              icon: const Icon(Icons.catching_pokemon_outlined),
+              selectedIcon: const Icon(Icons.catching_pokemon),
+              label: l10n.navCatalog,
             ),
             NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite),
-              label: 'Favoritos',
+              icon: const Icon(Icons.favorite_border),
+              selectedIcon: const Icon(Icons.favorite),
+              label: l10n.navFavorites,
             ),
             NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon: Icon(Icons.quiz),
-              label: 'Trivia',
+              icon: const Icon(Icons.quiz_outlined),
+              selectedIcon: const Icon(Icons.quiz),
+              label: l10n.navTrivia,
             ),
           ],
         ),
