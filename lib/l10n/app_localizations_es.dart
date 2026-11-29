@@ -444,10 +444,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get triviaTitle => 'Trivia';
 
   @override
-  String get triviaComingSoon =>
-      'La trivia «¿Quién es este Pokémon?» estará disponible pronto.';
-
-  @override
   String typeName(String type) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'normal': 'Normal',
@@ -475,4 +471,85 @@ class AppLocalizationsEs extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get triviaIntro =>
+      'Adivina el Pokémon por su silueta. Tienes 15 segundos por pregunta.';
+
+  @override
+  String get triviaPlay => 'Jugar';
+
+  @override
+  String triviaNotEnough(int required, int available) {
+    return 'Para jugar sin conexión hacen falta $required Pokémon con imagen guardada y hay $available. Se guardan al verlos en el catálogo.';
+  }
+
+  @override
+  String get triviaLoadError => 'No se pudieron leer los Pokémon guardados.';
+
+  @override
+  String triviaQuestionProgress(int current, int total) {
+    return 'Pregunta $current de $total';
+  }
+
+  @override
+  String triviaScore(int points) {
+    return 'Puntos: $points';
+  }
+
+  @override
+  String triviaSecondsLeft(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String triviaSecondsLeftSemantics(int seconds) {
+    return 'Quedan $seconds segundos';
+  }
+
+  @override
+  String get triviaSilhouette => 'Silueta de un Pokémon misterioso';
+
+  @override
+  String triviaCorrect(int points) {
+    return '¡Correcto! +$points puntos';
+  }
+
+  @override
+  String triviaWrong(String name) {
+    return 'Incorrecto. Era $name.';
+  }
+
+  @override
+  String triviaTimeUp(String name) {
+    return 'Se acabó el tiempo. Era $name.';
+  }
+
+  @override
+  String get triviaCorrectOption => 'Respuesta correcta';
+
+  @override
+  String get triviaWrongOption => 'Tu respuesta';
+
+  @override
+  String get triviaNext => 'Siguiente';
+
+  @override
+  String get triviaSeeResult => 'Ver resultado';
+
+  @override
+  String get triviaFinished => '¡Partida terminada!';
+
+  @override
+  String triviaFinalScore(int points) {
+    return '$points puntos';
+  }
+
+  @override
+  String triviaCorrectCount(int correct, int total) {
+    return 'Aciertos: $correct de $total';
+  }
+
+  @override
+  String get triviaPlayAgain => 'Jugar otra vez';
 }

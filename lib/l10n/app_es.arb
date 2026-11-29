@@ -284,7 +284,6 @@
   "failureStorage": "No se pudieron leer o guardar los datos locales.",
   "failureUnknown": "No se pudo descargar.",
   "triviaTitle": "Trivia",
-  "triviaComingSoon": "La trivia «¿Quién es este Pokémon?» estará disponible pronto.",
   "typeName": "{type, select, normal{Normal} fighting{Lucha} flying{Volador} poison{Veneno} ground{Tierra} rock{Roca} bug{Bicho} ghost{Fantasma} steel{Acero} fire{Fuego} water{Agua} grass{Planta} electric{Eléctrico} psychic{Psíquico} ice{Hielo} dragon{Dragón} dark{Siniestro} fairy{Hada} stellar{Astral} unknown{Desconocido} shadow{Oscuro} other{{type}}}",
   "@typeName": {
     "description": "Nombre visible de un tipo de PokeAPI; otros se muestran tal cual.",
@@ -293,5 +292,104 @@
         "type": "String"
       }
     }
-  }
+  },
+  "triviaIntro": "Adivina el Pokémon por su silueta. Tienes 15 segundos por pregunta.",
+  "triviaPlay": "Jugar",
+  "triviaNotEnough": "Para jugar sin conexión hacen falta {required} Pokémon con imagen guardada y hay {available}. Se guardan al verlos en el catálogo.",
+  "@triviaNotEnough": {
+    "placeholders": {
+      "required": {
+        "type": "int"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaLoadError": "No se pudieron leer los Pokémon guardados.",
+  "triviaQuestionProgress": "Pregunta {current} de {total}",
+  "@triviaQuestionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaScore": "Puntos: {points}",
+  "@triviaScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSecondsLeft": "{seconds} s",
+  "@triviaSecondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSecondsLeftSemantics": "Quedan {seconds} segundos",
+  "@triviaSecondsLeftSemantics": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaSilhouette": "Silueta de un Pokémon misterioso",
+  "triviaCorrect": "¡Correcto! +{points} puntos",
+  "@triviaCorrect": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaWrong": "Incorrecto. Era {name}.",
+  "@triviaWrong": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "triviaTimeUp": "Se acabó el tiempo. Era {name}.",
+  "@triviaTimeUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "triviaCorrectOption": "Respuesta correcta",
+  "triviaWrongOption": "Tu respuesta",
+  "triviaNext": "Siguiente",
+  "triviaSeeResult": "Ver resultado",
+  "triviaFinished": "¡Partida terminada!",
+  "triviaFinalScore": "{points} puntos",
+  "@triviaFinalScore": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaCorrectCount": "Aciertos: {correct} de {total}",
+  "@triviaCorrectCount": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "triviaPlayAgain": "Jugar otra vez"
 }

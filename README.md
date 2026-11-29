@@ -74,7 +74,7 @@ La instancia compartida del coordinador evita descargas simultaneas y libera el 
 
 ## Trivia
 
-"¿Quien es este Pokemon?" usa solo datos locales (OF-09): las preguntas salen de los Pokemon guardados en SQLite cuya imagen ya esta en el dispositivo (forma por defecto). Cada partida tiene 10 preguntas sin repetir respuesta, con 4 nombres a elegir. Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
+"¿Quien es este Pokemon?" usa solo datos locales (OF-09): las preguntas salen de los Pokemon guardados en SQLite cuya imagen ya esta en el dispositivo (forma por defecto). Cada partida tiene 10 preguntas sin repetir respuesta, con 4 nombres a elegir. Se muestra la silueta negra del Pokemon y, al responder, la imagen a color con la respuesta correcta marcada. Hay 15 segundos por pregunta; un acierto vale 10 puntos mas 1 por cada segundo que sobra (maximo 25), y fallar o quedarse sin tiempo vale 0 (RF-TRV-01, RF-TRV-02). Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
 
 ## Idiomas
 

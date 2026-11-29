@@ -97,7 +97,7 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
       (RF-TRV-06 obligatorio, RF-COM-05 recomendado). Aqui se corrigen las tildes.
 - [x] 6.2 Dominio trivia: generador de preguntas desde SQLite (4 opciones), umbral minimo
       (ej. 20 Pokemon con imagen local) (RF-TRV-05).
-- [ ] 6.3 UI: silueta (`ColorFiltered` negro), revelado, puntuacion, temporizador 15 s
+- [x] 6.3 UI: silueta (`ColorFiltered` negro), revelado, puntuacion, temporizador 15 s
       (RF-TRV-01/02).
 - [ ] 6.4 Guardar `trivia_result` + `trivia_answer`; ranking local top 10 (RF-TRV-03).
 - [ ] 6.5 Logros con umbrales documentados (ej. primera partida, 10 aciertos seguidos,

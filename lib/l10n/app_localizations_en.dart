@@ -439,10 +439,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get triviaTitle => 'Trivia';
 
   @override
-  String get triviaComingSoon =>
-      'The “Who\'s that Pokémon?” trivia is coming soon.';
-
-  @override
   String typeName(String type) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'normal': 'Normal',
@@ -470,4 +466,85 @@ class AppLocalizationsEn extends AppLocalizations {
     });
     return '$_temp0';
   }
+
+  @override
+  String get triviaIntro =>
+      'Guess the Pokémon from its silhouette. You have 15 seconds per question.';
+
+  @override
+  String get triviaPlay => 'Play';
+
+  @override
+  String triviaNotEnough(int required, int available) {
+    return 'To play offline you need $required Pokémon with a saved image and you have $available. They are saved when you view them in the catalog.';
+  }
+
+  @override
+  String get triviaLoadError => 'Could not read the saved Pokémon.';
+
+  @override
+  String triviaQuestionProgress(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String triviaScore(int points) {
+    return 'Points: $points';
+  }
+
+  @override
+  String triviaSecondsLeft(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String triviaSecondsLeftSemantics(int seconds) {
+    return '$seconds seconds left';
+  }
+
+  @override
+  String get triviaSilhouette => 'Silhouette of a mystery Pokémon';
+
+  @override
+  String triviaCorrect(int points) {
+    return 'Correct! +$points points';
+  }
+
+  @override
+  String triviaWrong(String name) {
+    return 'Wrong. It was $name.';
+  }
+
+  @override
+  String triviaTimeUp(String name) {
+    return 'Time\'s up. It was $name.';
+  }
+
+  @override
+  String get triviaCorrectOption => 'Correct answer';
+
+  @override
+  String get triviaWrongOption => 'Your answer';
+
+  @override
+  String get triviaNext => 'Next';
+
+  @override
+  String get triviaSeeResult => 'See result';
+
+  @override
+  String get triviaFinished => 'Game over!';
+
+  @override
+  String triviaFinalScore(int points) {
+    return '$points points';
+  }
+
+  @override
+  String triviaCorrectCount(int correct, int total) {
+    return 'Correct: $correct of $total';
+  }
+
+  @override
+  String get triviaPlayAgain => 'Play again';
 }

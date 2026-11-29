@@ -866,17 +866,131 @@ abstract class AppLocalizations {
   /// **'Trivia'**
   String get triviaTitle;
 
-  /// No description provided for @triviaComingSoon.
-  ///
-  /// In es, this message translates to:
-  /// **'La trivia «¿Quién es este Pokémon?» estará disponible pronto.'**
-  String get triviaComingSoon;
-
   /// Nombre visible de un tipo de PokeAPI; otros se muestran tal cual.
   ///
   /// In es, this message translates to:
   /// **'{type, select, normal{Normal} fighting{Lucha} flying{Volador} poison{Veneno} ground{Tierra} rock{Roca} bug{Bicho} ghost{Fantasma} steel{Acero} fire{Fuego} water{Agua} grass{Planta} electric{Eléctrico} psychic{Psíquico} ice{Hielo} dragon{Dragón} dark{Siniestro} fairy{Hada} stellar{Astral} unknown{Desconocido} shadow{Oscuro} other{{type}}}'**
   String typeName(String type);
+
+  /// No description provided for @triviaIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Adivina el Pokémon por su silueta. Tienes 15 segundos por pregunta.'**
+  String get triviaIntro;
+
+  /// No description provided for @triviaPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar'**
+  String get triviaPlay;
+
+  /// No description provided for @triviaNotEnough.
+  ///
+  /// In es, this message translates to:
+  /// **'Para jugar sin conexión hacen falta {required} Pokémon con imagen guardada y hay {available}. Se guardan al verlos en el catálogo.'**
+  String triviaNotEnough(int required, int available);
+
+  /// No description provided for @triviaLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron leer los Pokémon guardados.'**
+  String get triviaLoadError;
+
+  /// No description provided for @triviaQuestionProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta {current} de {total}'**
+  String triviaQuestionProgress(int current, int total);
+
+  /// No description provided for @triviaScore.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos: {points}'**
+  String triviaScore(int points);
+
+  /// No description provided for @triviaSecondsLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds} s'**
+  String triviaSecondsLeft(int seconds);
+
+  /// No description provided for @triviaSecondsLeftSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {seconds} segundos'**
+  String triviaSecondsLeftSemantics(int seconds);
+
+  /// No description provided for @triviaSilhouette.
+  ///
+  /// In es, this message translates to:
+  /// **'Silueta de un Pokémon misterioso'**
+  String get triviaSilhouette;
+
+  /// No description provided for @triviaCorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Correcto! +{points} puntos'**
+  String triviaCorrect(int points);
+
+  /// No description provided for @triviaWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Incorrecto. Era {name}.'**
+  String triviaWrong(String name);
+
+  /// No description provided for @triviaTimeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Se acabó el tiempo. Era {name}.'**
+  String triviaTimeUp(String name);
+
+  /// No description provided for @triviaCorrectOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta correcta'**
+  String get triviaCorrectOption;
+
+  /// No description provided for @triviaWrongOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta'**
+  String get triviaWrongOption;
+
+  /// No description provided for @triviaNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get triviaNext;
+
+  /// No description provided for @triviaSeeResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver resultado'**
+  String get triviaSeeResult;
+
+  /// No description provided for @triviaFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Partida terminada!'**
+  String get triviaFinished;
+
+  /// No description provided for @triviaFinalScore.
+  ///
+  /// In es, this message translates to:
+  /// **'{points} puntos'**
+  String triviaFinalScore(int points);
+
+  /// No description provided for @triviaCorrectCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Aciertos: {correct} de {total}'**
+  String triviaCorrectCount(int correct, int total);
+
+  /// No description provided for @triviaPlayAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar otra vez'**
+  String get triviaPlayAgain;
 }
 
 class _AppLocalizationsDelegate
