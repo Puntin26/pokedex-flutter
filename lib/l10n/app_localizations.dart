@@ -1105,6 +1105,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Acierta {count} preguntas seguidas.'**
   String achievementPerfectGameHint(int count);
+
+  /// No description provided for @pokemonCardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokémon Card'**
+  String get pokemonCardTitle;
+
+  /// No description provided for @pokemonCardOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear Pokémon Card'**
+  String get pokemonCardOpen;
+
+  /// No description provided for @pokemonCardShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir imagen'**
+  String get pokemonCardShare;
+
+  /// No description provided for @pokemonCardError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo crear la imagen.'**
+  String get pokemonCardError;
+
+  /// No description provided for @pokemonCardSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokémon Card de {name}: {types}. {details}'**
+  String pokemonCardSemantics(String name, String types, String details);
+
+  /// No description provided for @pokemonCardFooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokédex · datos de PokeAPI'**
+  String get pokemonCardFooter;
 }
 
 class _AppLocalizationsDelegate

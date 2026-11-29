@@ -26,7 +26,7 @@ La primera instalacion requiere Internet para descargar dependencias. Si se camb
 - Drift y drift_flutter: SQLite con relaciones, transacciones y consultas que emiten cambios.
 - graphql: ejecuta consultas remotas sin conectar los widgets directamente a GraphQL.
 - connectivity_plus: detecta cambios de red, se complementa con una consulta al servicio.
-- share_plus: abre la hoja de compartir del sistema desde el detalle (RF-DET-10). Se eligio porque es el plugin oficial de la comunidad Flutter (Flutter Favorite) para Android e iOS; implementarlo a mano exigiria codigo nativo por plataforma.
+- share_plus: abre la hoja de compartir del sistema desde el detalle (RF-DET-10) y comparte la Pokemon Card como imagen PNG (RF-COM-01). Se eligio porque es el plugin oficial de la comunidad Flutter (Flutter Favorite) para Android e iOS; implementarlo a mano exigiria codigo nativo por plataforma.
 - path_provider: da el directorio de soporte de la app donde se guardan las imagenes para verlas offline (OF-08, PS-08). Es el plugin oficial del equipo de Flutter y ya llegaba como dependencia de drift_flutter; obtener esa ruta a mano exigiria codigo nativo por plataforma.
 - flutter_localizations e intl: textos en espanol e ingles desde archivos ARB (`lib/l10n/`), obligatorio para la trivia (RF-TRV-06) y aplicado a toda la app (RF-COM-05). Son el mecanismo oficial de Flutter (`flutter gen-l10n`); intl formatea los textos con parametros.
 - drift_dev y build_runner: generan el codigo de la base. flutter_test y flutter_lints: pruebas y analisis.

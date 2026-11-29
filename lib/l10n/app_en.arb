@@ -167,5 +167,11 @@
   "achievementScore100": "A hundred points",
   "achievementScore100Hint": "Score {points} points or more in one game.",
   "achievementPerfectGame": "Perfect game",
-  "achievementPerfectGameHint": "Answer {count} questions in a row correctly."
+  "achievementPerfectGameHint": "Answer {count} questions in a row correctly.",
+  "pokemonCardTitle": "Pokémon Card",
+  "pokemonCardOpen": "Create Pokémon Card",
+  "pokemonCardShare": "Share image",
+  "pokemonCardError": "Could not create the image.",
+  "pokemonCardSemantics": "Pokémon Card of {name}: {types}. {details}",
+  "pokemonCardFooter": "Pokédex · data from PokeAPI"
 }

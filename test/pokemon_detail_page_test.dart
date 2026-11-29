@@ -7,6 +7,7 @@ import 'package:pokedex/features/pokemon/data/local_pokemon_detail_repository.da
 import 'package:pokedex/features/pokemon/data/pokemon_detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/detail_sections.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_card_page.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_detail_page.dart';
 
 import 'support/app_harness.dart';
@@ -256,6 +257,20 @@ void main() {
       tester.widget<Image>(inDetail(find.byType(Image))).semanticLabel,
       'Imagen shiny de Eevee',
     );
+  });
+
+  testWidgets('Desde el detalle se abre la Pokemon Card (RF-COM-01)', (
+    tester,
+  ) async {
+    await app.seed(tester, [catalogEntry(133, 'eevee')]);
+    await mount(tester);
+    await openFromCatalog(tester, 'eevee');
+
+    await tester.tap(find.byTooltip('Crear Pokémon Card'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PokemonTradingCard), findsOneWidget);
+    expect(find.text('Compartir imagen'), findsOneWidget);
   });
 
   testWidgets('Selector de formas cambia a la otra forma (RF-DET-08)', (

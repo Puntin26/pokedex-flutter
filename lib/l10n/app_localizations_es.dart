@@ -622,4 +622,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String achievementPerfectGameHint(int count) {
     return 'Acierta $count preguntas seguidas.';
   }
+
+  @override
+  String get pokemonCardTitle => 'Pokémon Card';
+
+  @override
+  String get pokemonCardOpen => 'Crear Pokémon Card';
+
+  @override
+  String get pokemonCardShare => 'Compartir imagen';
+
+  @override
+  String get pokemonCardError => 'No se pudo crear la imagen.';
+
+  @override
+  String pokemonCardSemantics(String name, String types, String details) {
+    return 'Pokémon Card de $name: $types. $details';
+  }
+
+  @override
+  String get pokemonCardFooter => 'Pokédex · datos de PokeAPI';
 }

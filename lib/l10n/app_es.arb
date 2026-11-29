@@ -455,5 +455,24 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pokemonCardTitle": "Pokémon Card",
+  "pokemonCardOpen": "Crear Pokémon Card",
+  "pokemonCardShare": "Compartir imagen",
+  "pokemonCardError": "No se pudo crear la imagen.",
+  "pokemonCardSemantics": "Pokémon Card de {name}: {types}. {details}",
+  "@pokemonCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "types": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "pokemonCardFooter": "Pokédex · datos de PokeAPI"
 }

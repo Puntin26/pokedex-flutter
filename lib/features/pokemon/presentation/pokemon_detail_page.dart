@@ -8,6 +8,7 @@ import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
 import 'detail_labels.dart';
 import 'detail_sections.dart';
+import 'pokemon_card_page.dart';
 import 'pokemon_detail_providers.dart';
 
 /// Acciones que compone quien abre el detalle (el corazon de favoritos): asi
@@ -72,14 +73,20 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
               : displayName(pokemon.name),
         ),
         actions: [
-          if (pokemon != null) ...[
+          if (detail.value case final PokemonDetail value) ...[
+            IconButton(
+              tooltip: l10n.pokemonCardOpen,
+              icon: const Icon(Icons.style),
+              onPressed: () =>
+                  Navigator.of(context).push(pokemonCardRoute(value)),
+            ),
             IconButton(
               tooltip: l10n.share,
               icon: const Icon(Icons.share),
               onPressed: () =>
-                  ref.read(shareTextProvider)(shareText(l10n, pokemon)),
+                  ref.read(shareTextProvider)(shareText(l10n, value.pokemon)),
             ),
-            ?widget.action?.call(pokemon),
+            ?widget.action?.call(value.pokemon),
           ],
         ],
       ),
