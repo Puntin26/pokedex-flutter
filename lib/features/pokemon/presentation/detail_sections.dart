@@ -10,6 +10,7 @@ import 'catalog_filter_bar.dart' show generationLabel, typeLabel;
 import 'detail_labels.dart';
 import 'pokemon_detail_providers.dart';
 import 'pokemon_image.dart';
+import 'type_chip.dart';
 
 /// Bloque con titulo; el titulo es encabezado para lectores de pantalla.
 class DetailSection extends StatelessWidget {
@@ -101,8 +102,7 @@ class DetailHeader extends StatelessWidget {
             runSpacing: 4,
             alignment: WrapAlignment.center,
             children: [
-              for (final slot in pokemon.types)
-                Chip(label: Text(typeLabel(l10n, slot.type))),
+              for (final slot in pokemon.types) TypeChip(type: slot.type),
               if (generation != null)
                 Chip(
                   avatar: const Icon(Icons.public, size: 18),
@@ -312,10 +312,7 @@ class MatchupsSection extends ConsumerWidget {
                         runSpacing: 4,
                         children: [
                           for (final type in matchups.typesWith(multiplier))
-                            Chip(
-                              label: Text(typeLabel(l10n, type)),
-                              visualDensity: VisualDensity.compact,
-                            ),
+                            TypeChip(type: type, compact: true),
                         ],
                       ),
                     ),

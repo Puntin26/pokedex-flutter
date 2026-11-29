@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
-import 'catalog_filter_bar.dart' show typeLabel;
 import 'pokemon_image.dart';
+import 'type_chip.dart';
 
 class PokemonCard extends StatelessWidget {
   const PokemonCard({
@@ -48,7 +48,7 @@ class PokemonCard extends StatelessWidget {
                       spacing: 6,
                       children: [
                         for (final type in pokemon.types)
-                          Chip(label: Text(typeLabel(l10n, type.type))),
+                          TypeChip(type: type.type),
                       ],
                     ),
                   ],

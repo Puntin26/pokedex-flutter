@@ -636,4 +636,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pokemonCardFooter => 'Pokédex · data from PokeAPI';
+
+  @override
+  String get themeMenu => 'Theme';
+
+  @override
+  String get themeSystem => 'System theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 }

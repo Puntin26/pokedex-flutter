@@ -173,5 +173,9 @@
   "pokemonCardShare": "Share image",
   "pokemonCardError": "Could not create the image.",
   "pokemonCardSemantics": "Pokémon Card of {name}: {types}. {details}",
-  "pokemonCardFooter": "Pokédex · data from PokeAPI"
+  "pokemonCardFooter": "Pokédex · data from PokeAPI",
+  "themeMenu": "Theme",
+  "themeSystem": "System theme",
+  "themeLight": "Light",
+  "themeDark": "Dark"
 }

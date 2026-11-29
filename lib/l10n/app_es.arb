@@ -474,5 +474,9 @@
       }
     }
   },
-  "pokemonCardFooter": "Pokédex · datos de PokeAPI"
+  "pokemonCardFooter": "Pokédex · datos de PokeAPI",
+  "themeMenu": "Tema",
+  "themeSystem": "Tema del sistema",
+  "themeLight": "Claro",
+  "themeDark": "Oscuro"
 }

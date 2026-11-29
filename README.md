@@ -90,6 +90,10 @@ Logros (RF-TRV-04), con estos umbrales definidos por el equipo:
 
 Se evaluan al guardar cada partida, en la misma transaccion, y se guardan una sola vez en `achievement` con su fecha. Al terminar aparece un aviso animado por cada logro nuevo; la pantalla de inicio de la trivia lista todos, los bloqueados con candado y su umbral. Los umbrales viven en `lib/features/trivia/domain/achievement.dart`. Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
 
+## Tema y colores
+
+Tema Material 3 claro y oscuro generado desde el rojo de la app (RF-COM-06). Sigue al sistema y el boton de tema del catalogo permite fijar Claro u Oscuro; la eleccion se guarda en `app_setting`. Cada tipo tiene un color propio: los chips de tipo y el detalle y la Pokemon Card de cada Pokemon se tinen con el color de su tipo principal (RF-CAT-07). Los colores salen de `ColorScheme.fromSeed`, y una prueba verifica que todos los chips cumplen contraste 4.5:1 en ambos temas (RNF-ACC-02). El color nunca va solo: el chip siempre lleva el nombre del tipo.
+
 ## Idiomas
 
 La app esta en espanol e ingles. Sigue el idioma del sistema; si no es ninguno de los dos, usa espanol. El boton de idioma del catalogo permite elegir Espanol, English o el del sistema, y la eleccion se guarda en `app_setting` (sobrevive al reinicio).

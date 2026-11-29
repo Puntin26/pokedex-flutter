@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/share_provider.dart';
+import '../../../app/theme.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pokemon_detail.dart';
 import 'catalog_filter_bar.dart' show typeLabel;
 import 'detail_labels.dart';
 import 'pokemon_image.dart';
+import 'type_chip.dart';
 
 /// Tamano de diseno de la carta (proporcion 5:7 de una carta real).
 const pokemonCardSize = Size(320, 448);
@@ -73,41 +75,48 @@ class _PokemonCardPageState extends ConsumerState<PokemonCardPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.pokemonCardTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // La carta se escala para caber; la imagen sale siempre igual.
-            Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: pokemonCardSize.width,
-                  maxHeight: pokemonCardSize.height,
-                ),
-                child: FittedBox(
-                  child: RepaintBoundary(
-                    key: _boundary,
-                    child: PokemonTradingCard(detail: widget.detail),
+    final pokemon = widget.detail.pokemon;
+    // La carta y su pantalla toman el color del tipo principal (RF-CAT-07).
+    return Theme(
+      data: pokemonTheme(Theme.of(context), [
+        for (final slot in pokemon.types) slot.type.name,
+      ]),
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.pokemonCardTitle)),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // La carta se escala para caber; la imagen sale siempre igual.
+              Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: pokemonCardSize.width,
+                    maxHeight: pokemonCardSize.height,
+                  ),
+                  child: FittedBox(
+                    child: RepaintBoundary(
+                      key: _boundary,
+                      child: PokemonTradingCard(detail: widget.detail),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Center(
-              child: FilledButton.icon(
-                onPressed: _sharing ? null : _share,
-                icon: _sharing
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.share),
-                label: Text(l10n.pokemonCardShare),
+              const SizedBox(height: 16),
+              Center(
+                child: FilledButton.icon(
+                  onPressed: _sharing ? null : _share,
+                  icon: _sharing
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.share),
+                  label: Text(l10n.pokemonCardShare),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -216,11 +225,8 @@ class PokemonTradingCard extends StatelessWidget {
                     Wrap(
                       spacing: 6,
                       children: [
-                        for (final type in types)
-                          Chip(
-                            label: Text(type),
-                            visualDensity: VisualDensity.compact,
-                          ),
+                        for (final slot in pokemon.types)
+                          TypeChip(type: slot.type, compact: true),
                       ],
                     ),
                     for (final fact in facts) Text(fact),

@@ -1141,6 +1141,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Pokédex · datos de PokeAPI'**
   String get pokemonCardFooter;
+
+  /// No description provided for @themeMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get themeMenu;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema del sistema'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get themeDark;
 }
 
 class _AppLocalizationsDelegate

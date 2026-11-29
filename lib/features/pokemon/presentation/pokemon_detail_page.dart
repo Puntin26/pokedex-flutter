@@ -6,6 +6,7 @@ import '../../../core/domain/sync_failure.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_detail.dart';
+import '../../../app/theme.dart';
 import 'detail_labels.dart';
 import 'detail_sections.dart';
 import 'pokemon_card_page.dart';
@@ -65,42 +66,52 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     final sync = ref.watch(detailSyncControllerProvider(widget.pokemonId));
     final pokemon = detail.value?.pokemon;
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          pokemon == null
-              ? l10n.pokemonFallbackTitle
-              : displayName(pokemon.name),
-        ),
-        actions: [
-          if (detail.value case final PokemonDetail value) ...[
-            IconButton(
-              tooltip: l10n.pokemonCardOpen,
-              icon: const Icon(Icons.style),
-              onPressed: () =>
-                  Navigator.of(context).push(pokemonCardRoute(value)),
-            ),
-            IconButton(
-              tooltip: l10n.share,
-              icon: const Icon(Icons.share),
-              onPressed: () =>
-                  ref.read(shareTextProvider)(shareText(l10n, value.pokemon)),
-            ),
-            ?widget.action?.call(value.pokemon),
-          ],
-        ],
-      ),
-      body: SafeArea(
-        child: switch (detail) {
-          AsyncData(value: final PokemonDetail value) => _content(value, sync),
-          AsyncData() => _notStored(sync),
-          AsyncError() => _message(
-            l10n.detailReadError,
-            onRetry: () =>
-                ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
+    // El detalle toma el color del tipo principal del Pokemon (RF-CAT-07).
+    return Theme(
+      data: pokemonTheme(Theme.of(context), [
+        for (final slot in pokemon?.types ?? const <PokemonTypeSlot>[])
+          slot.type.name,
+      ]),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            pokemon == null
+                ? l10n.pokemonFallbackTitle
+                : displayName(pokemon.name),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+          actions: [
+            if (detail.value case final PokemonDetail value) ...[
+              IconButton(
+                tooltip: l10n.pokemonCardOpen,
+                icon: const Icon(Icons.style),
+                onPressed: () =>
+                    Navigator.of(context).push(pokemonCardRoute(value)),
+              ),
+              IconButton(
+                tooltip: l10n.share,
+                icon: const Icon(Icons.share),
+                onPressed: () =>
+                    ref.read(shareTextProvider)(shareText(l10n, value.pokemon)),
+              ),
+              ?widget.action?.call(value.pokemon),
+            ],
+          ],
+        ),
+        body: SafeArea(
+          child: switch (detail) {
+            AsyncData(value: final PokemonDetail value) => _content(
+              value,
+              sync,
+            ),
+            AsyncData() => _notStored(sync),
+            AsyncError() => _message(
+              l10n.detailReadError,
+              onRetry: () =>
+                  ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
+            ),
+            _ => const Center(child: CircularProgressIndicator()),
+          },
+        ),
       ),
     );
   }
