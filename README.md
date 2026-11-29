@@ -72,6 +72,10 @@ La primera carga intenta descargar todo el catalogo sin bloquear la pantalla. El
 
 La instancia compartida del coordinador evita descargas simultaneas y libera el bloqueo en `finally`. Una respuesta fallida o incompleta no se guarda, si falla la transaccion, se revierte la pagina. Los datos anteriores se conservan. La paginacion por offset no garantiza una version fija del servidor y no elimina registros locales ausentes del remoto.
 
+## Trivia
+
+"¿Quien es este Pokemon?" usa solo datos locales (OF-09): las preguntas salen de los Pokemon guardados en SQLite cuya imagen ya esta en el dispositivo (forma por defecto). Cada partida tiene 10 preguntas sin repetir respuesta, con 4 nombres a elegir. Umbral (RF-TRV-05): hacen falta al menos 20 Pokemon con imagen guardada; con menos, las opciones se repetirian demasiado y la app explica cuantos faltan (se guardan al verlos en el catalogo).
+
 ## Idiomas
 
 La app esta en espanol e ingles. Sigue el idioma del sistema; si no es ninguno de los dos, usa espanol. El boton de idioma del catalogo permite elegir Espanol, English o el del sistema, y la eleccion se guarda en `app_setting` (sobrevive al reinicio).

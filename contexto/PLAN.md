@@ -95,7 +95,7 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 ## Fase 6 — Trivia + i18n (rubrica 5 + OF-09) — obligatorio
 - [x] 6.1 i18n: `flutter_localizations` + `intl` + ARB `es`/`en`; migrar todos los textos
       (RF-TRV-06 obligatorio, RF-COM-05 recomendado). Aqui se corrigen las tildes.
-- [ ] 6.2 Dominio trivia: generador de preguntas desde SQLite (4 opciones), umbral minimo
+- [x] 6.2 Dominio trivia: generador de preguntas desde SQLite (4 opciones), umbral minimo
       (ej. 20 Pokemon con imagen local) (RF-TRV-05).
 - [ ] 6.3 UI: silueta (`ColorFiltered` negro), revelado, puntuacion, temporizador 15 s
       (RF-TRV-01/02).
