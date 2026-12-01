@@ -157,6 +157,35 @@ void main() {
     expect(find.text('13 s'), findsOneWidget);
   });
 
+  testWidgets('En un telefono, "Siguiente" se ve sin desplazar', (
+    tester,
+  ) async {
+    await seedWithImages(tester, 20);
+    await app.mount(
+      tester,
+      width: 360,
+      height: 640,
+      overrides: [
+        triviaGeneratorProvider.overrideWithValue(TriviaGenerator(Random(1))),
+      ],
+    );
+    await goToHomeTab(tester, 'Trivia');
+    await play(tester);
+
+    // Las opciones si pueden quedar abajo: se baja hasta ellas.
+    await tester.ensureVisible(find.text(answerName()));
+    await tester.tap(find.text(answerName()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Fijo abajo y dentro de la pantalla: se toca sin hacer scroll.
+    final next = find.text('Siguiente');
+    expect(next.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(next).dy, lessThanOrEqualTo(640));
+    await tester.tap(next);
+    await tester.pump();
+    expect(find.text('Pregunta 2 de 10'), findsOneWidget);
+  });
+
   testWidgets('Respuesta incorrecta muestra cual era', (tester) async {
     await seedWithImages(tester, 20);
     await openTrivia(tester);

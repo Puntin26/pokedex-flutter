@@ -243,179 +243,253 @@ class _QuestionView extends StatelessWidget {
           onPressed: revealed ? null : () => onAnswer(option),
         ),
     ];
-    // Pocas piezas fijas (el ranking tiene como mucho 10): todo se construye.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Text(
-                l10n.triviaQuestionProgress(
-                  game.index + 1,
-                  game.questions.length,
-                ),
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  if (streak >= 2)
-                    TriviaPopIn(
-                      key: ValueKey(streak),
-                      child: TriviaPill(
-                        icon: Icons.local_fire_department,
-                        text: l10n.triviaStreak(streak),
-                        color: const Color(0xFFE65100),
-                      ),
-                    ),
-                  TriviaPill(
-                    icon: Icons.star_rounded,
-                    text: l10n.triviaScore(game.score),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          TriviaProgressBar(game: game),
-          const SizedBox(height: 16),
-          TriviaStage(
-            child: SizedBox(
-              height: 260,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-                      child: revealed
-                          // Al revelar, el Pokemon aparece con un rebote.
-                          ? TriviaPopIn(key: ValueKey(game.index), child: image)
-                          // Silueta: cada pixel visible se pinta negro (RF-TRV-01).
-                          : ColorFiltered(
-                              colorFilter: const ColorFilter.mode(
-                                Color(0xFF111111),
-                                BlendMode.srcIn,
-                              ),
-                              child: image,
-                            ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: TriviaTimerRing(secondsLeft: secondsLeft),
-                  ),
-                  if (revealed)
-                    Positioned(
-                      left: 16,
-                      right: 16,
-                      bottom: 12,
-                      child: Center(
-                        child: TriviaPopIn(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: _white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 6,
-                              ),
-                              child: Text(
-                                l10n.triviaReveal(name),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  color: triviaStageColor(),
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            ),
+    // La pregunta se desplaza; el resultado y "Siguiente" quedan fijos abajo
+    // para no tener que bajar a buscarlos.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // En pantallas bajas el escenario se achica y caben las opciones.
+        final stageHeight = (constraints.maxHeight * 0.3).clamp(160.0, 260.0);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        Text(
+                          l10n.triviaQuestionProgress(
+                            game.index + 1,
+                            game.questions.length,
+                          ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Dos columnas si hay espacio; en telefonos, una debajo de otra.
-          LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 520) {
-                return Column(
-                  children: [
-                    for (final option in options)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: option,
-                      ),
-                  ],
-                );
-              }
-              return Column(
-                children: [
-                  for (var i = 0; i < options.length; i += 2)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
                           children: [
-                            Expanded(child: options[i]),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: i + 1 < options.length
-                                  ? options[i + 1]
-                                  : const SizedBox.shrink(),
+                            if (streak >= 2)
+                              TriviaPopIn(
+                                key: ValueKey(streak),
+                                child: TriviaPill(
+                                  icon: Icons.local_fire_department,
+                                  text: l10n.triviaStreak(streak),
+                                  color: const Color(0xFFE65100),
+                                ),
+                              ),
+                            TriviaPill(
+                              icon: Icons.star_rounded,
+                              text: l10n.triviaScore(game.score),
                             ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TriviaProgressBar(game: game),
+                    const SizedBox(height: 16),
+                    TriviaStage(
+                      child: SizedBox(
+                        height: stageHeight,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  24,
+                                  24,
+                                  40,
+                                ),
+                                child: revealed
+                                    // Al revelar, el Pokemon aparece con un rebote.
+                                    ? TriviaPopIn(
+                                        key: ValueKey(game.index),
+                                        child: image,
+                                      )
+                                    // Silueta: cada pixel visible se pinta negro (RF-TRV-01).
+                                    : ColorFiltered(
+                                        colorFilter: const ColorFilter.mode(
+                                          Color(0xFF111111),
+                                          BlendMode.srcIn,
+                                        ),
+                                        child: image,
+                                      ),
+                              ),
+                            ),
+                            Positioned(
+                              top: 12,
+                              right: 12,
+                              child: TriviaTimerRing(secondsLeft: secondsLeft),
+                            ),
+                            if (revealed)
+                              Positioned(
+                                left: 16,
+                                right: 16,
+                                bottom: 12,
+                                child: Center(
+                                  child: TriviaPopIn(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: _white,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 6,
+                                        ),
+                                        child: Text(
+                                          l10n.triviaReveal(name),
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.titleMedium
+                                              ?.copyWith(
+                                                color: triviaStageColor(),
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
                     ),
-                ],
-              );
-            },
-          ),
-          if (answer != null) ...[
-            const SizedBox(height: 4),
-            TriviaPopIn(
-              child: _Feedback(
-                kind: answer.isCorrect
-                    ? _FeedbackKind.correct
-                    : answer.chosen == null
-                    ? _FeedbackKind.timeUp
-                    : _FeedbackKind.wrong,
-                text: answer.isCorrect
-                    ? l10n.triviaCorrect(answer.points)
-                    : answer.chosen == null
-                    ? l10n.triviaTimeUp(name)
-                    : l10n.triviaWrong(name),
+                    const SizedBox(height: 16),
+                    // Dos columnas si hay espacio; en telefonos, una debajo de otra.
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth < 520) {
+                          return Column(
+                            children: [
+                              for (final option in options)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: option,
+                                ),
+                            ],
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (var i = 0; i < options.length; i += 2)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(child: options[i]),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: i + 1 < options.length
+                                            ? options[i + 1]
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
+            if (answer != null)
+              _AnswerPanel(
+                maxHeight: constraints.maxHeight * 0.6,
+                feedback: _Feedback(
+                  kind: answer.isCorrect
+                      ? _FeedbackKind.correct
+                      : answer.chosen == null
+                      ? _FeedbackKind.timeUp
+                      : _FeedbackKind.wrong,
+                  text: answer.isCorrect
+                      ? l10n.triviaCorrect(answer.points)
+                      : answer.chosen == null
+                      ? l10n.triviaTimeUp(name)
+                      : l10n.triviaWrong(name),
+                ),
+                next: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
+                  onPressed: onNext,
+                  icon: Icon(
+                    game.isLast
+                        ? Icons.emoji_events
+                        : Icons.arrow_forward_rounded,
+                  ),
+                  label: Text(
+                    game.isLast ? l10n.triviaSeeResult : l10n.triviaNext,
+                  ),
+                ),
               ),
-              onPressed: onNext,
-              icon: Icon(
-                game.isLast ? Icons.emoji_events : Icons.arrow_forward_rounded,
-              ),
-              label: Text(game.isLast ? l10n.triviaSeeResult : l10n.triviaNext),
-            ),
           ],
-        ],
+        );
+      },
+    );
+  }
+}
+
+/// Panel fijo abajo con el resultado de la pregunta y "Siguiente": sube al
+/// responder y siempre se ve sin desplazar. Con texto muy grande se desplaza
+/// por dentro en vez de tapar toda la pregunta.
+class _AnswerPanel extends StatelessWidget {
+  const _AnswerPanel({
+    required this.feedback,
+    required this.next,
+    required this.maxHeight,
+  });
+
+  final Widget feedback;
+  final Widget next;
+  final double maxHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: animate ? 0 : 1, end: 1),
+      duration: animate ? const Duration(milliseconds: 280) : Duration.zero,
+      curve: Curves.easeOutCubic,
+      // Sube un poco, sin transparencia: desde el primer cuadro se lee con
+      // contraste completo y el boton se puede tocar.
+      builder: (context, progress, child) => FractionalTranslation(
+        translation: Offset(0, 0.15 * (1 - progress)),
+        child: child,
+      ),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        elevation: 8,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [feedback, const SizedBox(height: 12), next],
+            ),
+          ),
+        ),
       ),
     );
   }
