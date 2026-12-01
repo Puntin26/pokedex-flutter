@@ -18,6 +18,8 @@ class PokemonDetailDto {
     required this.evolutions,
     required this.versionGroups,
     required this.moves,
+    required this.genus,
+    required this.flavorText,
   });
 
   final PokemonDto core;
@@ -30,6 +32,8 @@ class PokemonDetailDto {
   final List<EvolutionStep> evolutions;
   final List<VersionGroup> versionGroups;
   final List<PokemonMove> moves;
+  final String? genus;
+  final String? flavorText;
 
   factory PokemonDetailDto.fromJson(
     Map<String, dynamic> data, {
@@ -65,6 +69,11 @@ class PokemonDetailDto {
       evolutions: evolutions,
       versionGroups: versionGroups,
       moves: [for (final move in moves) move.$1],
+      genus: _firstText(species['pokemonspeciesnames'], 'genus'),
+      flavorText: _firstText(
+        species['pokemonspeciesflavortexts'],
+        'flavor_text',
+      ),
     );
   }
 
@@ -105,8 +114,23 @@ class PokemonDetailDto {
       evolutions: evolutions,
       versionGroups: versionGroups,
       moves: moves,
+      genus: genus,
+      flavorText: flavorText,
     );
   }
+}
+
+// Primer texto de una lista opcional (genus, flavor text). Los flavor text
+// traen saltos de linea y form feeds de los juegos: se dejan en una sola linea.
+String? _firstText(Object? value, String field) {
+  if (value == null) return null;
+  final rows = jsonList(value);
+  if (rows.isEmpty) return null;
+  final text = jsonObject(rows.first)[field];
+  if (text == null) return null;
+  if (text is! String) invalidResponse();
+  final clean = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  return clean.isEmpty ? null : clean;
 }
 
 // Efecto corto en ingles por habilidad; puede faltar.

@@ -654,4 +654,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeDark => 'Oscuro';
+
+  @override
+  String get detailTabDetails => 'Detalles';
+
+  @override
+  String get detailTabStats => 'Estadísticas';
+
+  @override
+  String get category => 'Categoría';
+
+  @override
+  String get noDescription => 'Sin descripción.';
+
+  @override
+  String currentPokemon(String name) {
+    return '$name, Pokémon actual';
+  }
+
+  @override
+  String get statShortHp => 'PS';
+
+  @override
+  String get statShortAttack => 'ATQ';
+
+  @override
+  String get statShortDefense => 'DEF';
+
+  @override
+  String get statShortSpecialAttack => 'AT.E';
+
+  @override
+  String get statShortSpecialDefense => 'DEF.E';
+
+  @override
+  String get statShortSpeed => 'VEL';
 }

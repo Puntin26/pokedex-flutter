@@ -95,6 +95,30 @@ void main() {
   Finder inDetail(Finder finder) =>
       find.descendant(of: find.byType(PokemonDetailPage), matching: finder);
 
+  // Las pestanas solo construyen su contenido al estar activas.
+  Future<void> openTab(WidgetTester tester, String label) async {
+    final tab = inDetail(find.widgetWithText(Tab, label)).last;
+    // Con texto grande la fila de pestanas se desplaza.
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
+    await tester.pumpAndSettle();
+    await app.settle(tester);
+  }
+
+  // Numero y nombre van en lineas separadas del encabezado.
+  void expectHeader(String number, String name) {
+    final header = find.byType(DetailHeader);
+    expect(
+      find.descendant(of: header, matching: find.text(number)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: header, matching: find.text(name)),
+      findsOneWidget,
+    );
+  }
+
   testWidgets(
     'Tocar la tarjeta abre el detalle con Hero y lo completa (OF-20)',
     (tester) async {
@@ -102,7 +126,7 @@ void main() {
       await mount(tester);
       await openFromCatalog(tester, 'eevee');
 
-      expect(inDetail(find.text('#133 Eevee')), findsOneWidget);
+      expectHeader('#133', 'Eevee');
       expect(
         find.byWidgetPredicate(
           (widget) => widget is Hero && widget.tag == 'catalog-133',
@@ -110,6 +134,7 @@ void main() {
         findsOneWidget,
       );
       expect(inDetail(find.text('Gen I · Kanto')), findsOneWidget);
+      await openTab(tester, 'Estadísticas');
       // RF-DET-02: valor, porcentaje y total.
       expect(inDetail(find.text('PS')), findsOneWidget);
       expect(inDetail(find.text('22%')), findsNWidgets(3));
@@ -136,6 +161,13 @@ void main() {
     expect(inDetail(find.text('6.5 kg')), findsOneWidget);
     // Egg group (dato de PokeAPI, sin traducir), no el tipo Tierra.
     expect(inDetail(find.text('Ground')), findsOneWidget);
+    // Categoria, habilidades visibles y descripcion en la pestana Detalles.
+    expect(inDetail(find.text('Evolution')), findsOneWidget);
+    expect(inDetail(find.text('Run away\nAdaptability')), findsOneWidget);
+    expect(
+      inDetail(find.text('Its genetic code is irregular. It may mutate.')),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -177,14 +209,17 @@ void main() {
     ]);
     await mount(tester);
     await openFromCatalog(tester, 'eevee');
+    await openTab(tester, 'Evoluciones');
 
     expect(inDetail(find.text('Usar Water stone')), findsOneWidget);
     expect(inDetail(find.text('Amistad 160 de día')), findsOneWidget);
     expect(inDetail(find.text('Subir de nivel')), findsOneWidget);
 
-    await tester.tap(inDetail(find.widgetWithText(ActionChip, 'Vaporeon')));
+    // Eevee es el actual: no se abre de nuevo.
+    expect(find.bySemanticsLabel('Eevee, Pokémon actual'), findsWidgets);
+    await tester.tap(inDetail(find.text('Vaporeon')));
     await navigate(tester);
-    expect(find.widgetWithText(AppBar, 'Vaporeon'), findsOneWidget);
+    expectHeader('#134', 'Vaporeon');
   });
 
   testWidgets('Sin cadena evolutiva muestra "No evoluciona"', (tester) async {
@@ -198,6 +233,7 @@ void main() {
     await app.seed(tester, [catalogEntry(133, 'eevee')]);
     await mount(tester);
     await openFromCatalog(tester, 'eevee');
+    await openTab(tester, 'Evoluciones');
     expect(inDetail(find.text('No evoluciona')), findsOneWidget);
   });
 
@@ -207,6 +243,7 @@ void main() {
       await app.seed(tester, [catalogEntry(133, 'eevee')]);
       await mount(tester);
       await openFromCatalog(tester, 'eevee');
+      await openTab(tester, 'Movimientos');
 
       List<String> moveNames() => [
         for (final tile in tester.widgetList<ListTile>(
@@ -288,7 +325,16 @@ void main() {
       inDetail(find.widgetWithText(ChoiceChip, 'Eevee starter')),
     );
     await navigate(tester);
-    expect(find.widgetWithText(AppBar, 'Eevee starter'), findsOneWidget);
+    // El nombre sale en el encabezado y en su chip de forma, ya elegido.
+    expect(inDetail(find.text('Eevee starter')), findsNWidgets(2));
+    expect(
+      tester
+          .widget<ChoiceChip>(
+            inDetail(find.widgetWithText(ChoiceChip, 'Eevee starter')),
+          )
+          .selected,
+      isTrue,
+    );
     // Reemplaza la pantalla: atras vuelve al catalogo, no a la otra forma.
     // pageBack busca el tooltip en ingles; en espanol es "Atras".
     await tester.tap(find.byType(BackButton));
@@ -301,7 +347,8 @@ void main() {
     (tester) async {
       await mount(tester);
       await push(tester, 133);
-      expect(inDetail(find.text('#133 Eevee')), findsOneWidget);
+      expectHeader('#133', 'Eevee');
+      await openTab(tester, 'Estadísticas');
       expect(inDetail(find.text('Total: 325')), findsOneWidget);
     },
   );
@@ -330,7 +377,7 @@ void main() {
     await app.seed(tester, [catalogEntry(133, 'eevee')]);
     await mount(tester, online: false);
     await openFromCatalog(tester, 'eevee');
-    expect(inDetail(find.text('#133 Eevee')), findsOneWidget);
+    expectHeader('#133', 'Eevee');
     expect(
       inDetail(find.textContaining('Se muestran los datos del catálogo')),
       findsOneWidget,
@@ -376,6 +423,12 @@ void main() {
     await mount(tester, width: 360, textScale: 2);
     await openFromCatalog(tester, 'eevee');
     expect(tester.takeException(), isNull);
+    // Cada pestana tambien cabe al 200 %.
+    for (final tab in ['Movimientos', 'Estadísticas', 'Evoluciones']) {
+      await openTab(tester, tab);
+      expect(tester.takeException(), isNull, reason: tab);
+    }
+    await openTab(tester, 'Estadísticas');
     expect(inDetail(find.text('Total: 325')), findsOneWidget);
   });
 }

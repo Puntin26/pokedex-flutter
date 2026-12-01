@@ -177,5 +177,16 @@
   "themeMenu": "Theme",
   "themeSystem": "System theme",
   "themeLight": "Light",
-  "themeDark": "Dark"
+  "themeDark": "Dark",
+  "detailTabDetails": "Details",
+  "detailTabStats": "Stats",
+  "category": "Category",
+  "noDescription": "No description.",
+  "currentPokemon": "{name}, current Pokémon",
+  "statShortHp": "HP",
+  "statShortAttack": "ATK",
+  "statShortDefense": "DEF",
+  "statShortSpecialAttack": "S.ATK",
+  "statShortSpecialDefense": "S.DEF",
+  "statShortSpeed": "SPD"
 }

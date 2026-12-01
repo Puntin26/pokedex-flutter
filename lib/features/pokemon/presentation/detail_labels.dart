@@ -22,6 +22,28 @@ String statLabel(AppLocalizations l10n, PokemonStat stat) =>
       _ => displayName(stat.name),
     };
 
+/// Etiqueta corta para las barras de estadisticas (HP, ATK, S.ATK...).
+String statShortLabel(AppLocalizations l10n, PokemonStat stat) =>
+    switch (stat.name) {
+      'hp' => l10n.statShortHp,
+      'attack' => l10n.statShortAttack,
+      'defense' => l10n.statShortDefense,
+      'special-attack' => l10n.statShortSpecialAttack,
+      'special-defense' => l10n.statShortSpecialDefense,
+      'speed' => l10n.statShortSpeed,
+      _ => displayName(stat.name),
+    };
+
+/// "#6" -> "#006", como en la Pokedex de los juegos.
+String pokedexNumber(int number) => '#${number.toString().padLeft(3, '0')}';
+
+/// "Flame Pokémon" -> "Flame": la columna de categoria es angosta.
+String categoryLabel(String? genus) {
+  if (genus == null) return '-';
+  final short = genus.replaceFirst(RegExp(r'\s*Pok[eé]mon$'), '').trim();
+  return short.isEmpty ? genus : short;
+}
+
 /// La base mas alta posible en los juegos; el porcentaje se calcula sobre ella.
 const maxBaseStat = 255;
 

@@ -1165,6 +1165,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get themeDark;
+
+  /// No description provided for @detailTabDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles'**
+  String get detailTabDetails;
+
+  /// No description provided for @detailTabStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get detailTabStats;
+
+  /// No description provided for @category.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get category;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin descripción.'**
+  String get noDescription;
+
+  /// No description provided for @currentPokemon.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, Pokémon actual'**
+  String currentPokemon(String name);
+
+  /// No description provided for @statShortHp.
+  ///
+  /// In es, this message translates to:
+  /// **'PS'**
+  String get statShortHp;
+
+  /// No description provided for @statShortAttack.
+  ///
+  /// In es, this message translates to:
+  /// **'ATQ'**
+  String get statShortAttack;
+
+  /// No description provided for @statShortDefense.
+  ///
+  /// In es, this message translates to:
+  /// **'DEF'**
+  String get statShortDefense;
+
+  /// No description provided for @statShortSpecialAttack.
+  ///
+  /// In es, this message translates to:
+  /// **'AT.E'**
+  String get statShortSpecialAttack;
+
+  /// No description provided for @statShortSpecialDefense.
+  ///
+  /// In es, this message translates to:
+  /// **'DEF.E'**
+  String get statShortSpecialDefense;
+
+  /// No description provided for @statShortSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'VEL'**
+  String get statShortSpeed;
 }
 
 class _AppLocalizationsDelegate

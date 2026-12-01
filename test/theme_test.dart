@@ -125,11 +125,13 @@ void main() {
       await tester.pumpAndSettle();
       await app.settle(tester);
 
-      final appBar = tester.element(find.byType(AppBar).last);
-      expect(
-        Theme.of(appBar).colorScheme.primary,
-        typeColorScheme('grass', Brightness.light).primary,
-      );
+      // Fondo inmersivo: toda la pantalla con el verde de Planta.
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
+      final background =
+          scaffold.backgroundColor ??
+          Theme.of(tester.element(find.byType(Scaffold).last))
+              .scaffoldBackgroundColor;
+      expect(background, immersiveTypeColor('grass'));
     });
 
     testWidgets('Modo oscuro con texto al 200 % sin desbordes', (tester) async {
@@ -152,6 +154,31 @@ void main() {
 
     for (final label in ['Tema del sistema', 'Claro', 'Oscuro']) {
       expect(find.text(label), findsOneWidget);
+    }
+  });
+
+  test('Detalle inmersivo: texto blanco suave legible en cada tipo (AA)', () {
+    const white = Color(0xFFFFFFFF);
+    for (final type in [...typeNames, null]) {
+      final background = immersiveTypeColor(type);
+      // Peor caso de la pantalla: blanco al 75 % sobre un velo blanco del 15 %.
+      final veiled = Color.alphaBlend(
+        white.withValues(alpha: 0.15),
+        background,
+      );
+      final soft = Color.alphaBlend(white.withValues(alpha: 0.75), veiled);
+      expect(contrast(soft, veiled), greaterThanOrEqualTo(4.5), reason: type);
+      // Conserva el tono del tipo (solo se oscurece).
+      if (type != null) {
+        expect(
+          (HSLColor.fromColor(background).hue -
+                  HSLColor.fromColor(typeSeedColor(type)).hue)
+              .abs(),
+          // Redondeo a 8 bits por canal: el tono se mueve apenas.
+          lessThan(3),
+          reason: type,
+        );
+      }
     }
   });
 }

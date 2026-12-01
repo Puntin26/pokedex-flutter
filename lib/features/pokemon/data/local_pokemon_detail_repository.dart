@@ -83,6 +83,7 @@ class LocalPokemonDetailRepository implements PokemonDetailRepository {
     var members = <EvolutionMember>[];
     var steps = <EvolutionStep>[];
     var forms = <Pokemon>[pokemon];
+    SpeciesRow? species;
     if (speciesId != null) {
       eggGroups = await _loadEggGroups(speciesId);
       forms = await _loadPokemon(
@@ -92,7 +93,7 @@ class LocalPokemonDetailRepository implements PokemonDetailRepository {
           OrderingTerm.asc(database.pokemonRecords.id),
         ],
       );
-      final species = await (database.select(
+      species = await (database.select(
         database.pokemonSpecies,
       )..where((row) => row.id.equals(speciesId))).getSingleOrNull();
       final chainId = species?.evolutionChainId;
@@ -148,6 +149,8 @@ class LocalPokemonDetailRepository implements PokemonDetailRepository {
             sortOrder: row.read(groups.sortOrder)!,
           ),
       ],
+      genus: species?.genus,
+      flavorText: species?.flavorText,
       updatedAt: metadata?.lastSuccessAt,
     );
   }
@@ -357,6 +360,15 @@ class LocalPokemonDetailRepository implements PokemonDetailRepository {
 
       final speciesId = detail.pokemon.species?.id;
       if (speciesId != null) {
+        // El upsert del Pokemon ya creo la especie; gana PokeAPI (OF-19).
+        await (database.update(
+          database.pokemonSpecies,
+        )..where((row) => row.id.equals(speciesId))).write(
+          PokemonSpeciesCompanion(
+            genus: Value(detail.genus),
+            flavorText: Value(detail.flavorText),
+          ),
+        );
         await (database.delete(
           database.speciesEggGroups,
         )..where((row) => row.speciesId.equals(speciesId))).go();

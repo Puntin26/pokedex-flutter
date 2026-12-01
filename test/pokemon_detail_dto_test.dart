@@ -41,6 +41,20 @@ void main() {
     expect(detail.evolutionChainId, 67);
   });
 
+  test('Categoria y descripcion: limpia saltos; si faltan quedan nulas', () {
+    final detail = parse(detailRow());
+    expect(detail.genus, 'Evolution Pokémon');
+    expect(detail.flavorText, 'Its genetic code is irregular. It may mutate.');
+
+    final row = detailRow();
+    final species = row['pokemonspecy'] as Map;
+    species['pokemonspeciesnames'] = <Object>[];
+    species.remove('pokemonspeciesflavortexts');
+    final empty = parse(row);
+    expect(empty.genus, isNull);
+    expect(empty.flavorText, isNull);
+  });
+
   test('Shiny usa el sprite si falta el artwork, o nada si no hay', () {
     expect(
       parse(detailRow(shinyArtwork: null)).shinyImageUrl,
@@ -134,6 +148,10 @@ void main() {
               as List;
       chain[1]['evolves_from_species_id'] = 999;
     },
+    'descripcion que no es texto': (row) =>
+        ((row['pokemonspecy'] as Map)['pokemonspeciesflavortexts'] as List)
+                .first['flavor_text'] =
+            7,
     'egg group sin nombre': (row) =>
         (((row['pokemonspecy'] as Map)['pokemonegggroups'] as List)
                     .first['egggroup']

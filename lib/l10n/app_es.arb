@@ -478,5 +478,17 @@
   "themeMenu": "Tema",
   "themeSystem": "Tema del sistema",
   "themeLight": "Claro",
-  "themeDark": "Oscuro"
+  "themeDark": "Oscuro",
+  "detailTabDetails": "Detalles",
+  "detailTabStats": "Estadísticas",
+  "category": "Categoría",
+  "noDescription": "Sin descripción.",
+  "currentPokemon": "{name}, Pokémon actual",
+  "@currentPokemon": {"placeholders": {"name": {"type": "String"}}},
+  "statShortHp": "PS",
+  "statShortAttack": "ATQ",
+  "statShortDefense": "DEF",
+  "statShortSpecialAttack": "AT.E",
+  "statShortSpecialDefense": "DEF.E",
+  "statShortSpeed": "VEL"
 }

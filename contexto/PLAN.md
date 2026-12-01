@@ -109,6 +109,8 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 - [x] 7.2 Tema claro/oscuro + color por tipo de Pokemon (RF-COM-06, RF-CAT-07).
 - [x] 7.3 Layout responsivo: grid en pantallas anchas (RF-CAT-06).
 - [x] 7.4 Auditoria a11y: 48 dp, contraste 4.5:1, texto 200 %, Semantics (RNF-ACC).
+- [x] 7.4b Detalle inmersivo con pestañas (Detalles/Movimientos/Estadísticas/Evoluciones) sobre
+      el color del tipo; esquema v4 con categoria y descripcion de la especie (RF-DET-01..10).
 - [ ] (Rec) 7.5 Mapa ilustrado de regiones (RF-COM-07) — solo si sobra tiempo.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).
 

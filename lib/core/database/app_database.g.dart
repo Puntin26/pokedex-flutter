@@ -304,12 +304,34 @@ class $PokemonSpeciesTable extends PokemonSpecies
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _genusMeta = const VerificationMeta('genus');
+  @override
+  late final GeneratedColumn<String> genus = GeneratedColumn<String>(
+    'genus',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _flavorTextMeta = const VerificationMeta(
+    'flavorText',
+  );
+  @override
+  late final GeneratedColumn<String> flavorText = GeneratedColumn<String>(
+    'flavor_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     name,
     generationId,
     evolutionChainId,
+    genus,
+    flavorText,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -352,6 +374,18 @@ class $PokemonSpeciesTable extends PokemonSpecies
         ),
       );
     }
+    if (data.containsKey('genus')) {
+      context.handle(
+        _genusMeta,
+        genus.isAcceptableOrUnknown(data['genus']!, _genusMeta),
+      );
+    }
+    if (data.containsKey('flavor_text')) {
+      context.handle(
+        _flavorTextMeta,
+        flavorText.isAcceptableOrUnknown(data['flavor_text']!, _flavorTextMeta),
+      );
+    }
     return context;
   }
 
@@ -377,6 +411,14 @@ class $PokemonSpeciesTable extends PokemonSpecies
         DriftSqlType.int,
         data['${effectivePrefix}evolution_chain_id'],
       ),
+      genus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}genus'],
+      ),
+      flavorText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}flavor_text'],
+      ),
     );
   }
 
@@ -391,11 +433,15 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
   final String name;
   final int? generationId;
   final int? evolutionChainId;
+  final String? genus;
+  final String? flavorText;
   const SpeciesRow({
     required this.id,
     required this.name,
     this.generationId,
     this.evolutionChainId,
+    this.genus,
+    this.flavorText,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -407,6 +453,12 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
     }
     if (!nullToAbsent || evolutionChainId != null) {
       map['evolution_chain_id'] = Variable<int>(evolutionChainId);
+    }
+    if (!nullToAbsent || genus != null) {
+      map['genus'] = Variable<String>(genus);
+    }
+    if (!nullToAbsent || flavorText != null) {
+      map['flavor_text'] = Variable<String>(flavorText);
     }
     return map;
   }
@@ -421,6 +473,12 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
       evolutionChainId: evolutionChainId == null && nullToAbsent
           ? const Value.absent()
           : Value(evolutionChainId),
+      genus: genus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(genus),
+      flavorText: flavorText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(flavorText),
     );
   }
 
@@ -434,6 +492,8 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
       name: serializer.fromJson<String>(json['name']),
       generationId: serializer.fromJson<int?>(json['generationId']),
       evolutionChainId: serializer.fromJson<int?>(json['evolutionChainId']),
+      genus: serializer.fromJson<String?>(json['genus']),
+      flavorText: serializer.fromJson<String?>(json['flavorText']),
     );
   }
   @override
@@ -444,6 +504,8 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
       'name': serializer.toJson<String>(name),
       'generationId': serializer.toJson<int?>(generationId),
       'evolutionChainId': serializer.toJson<int?>(evolutionChainId),
+      'genus': serializer.toJson<String?>(genus),
+      'flavorText': serializer.toJson<String?>(flavorText),
     };
   }
 
@@ -452,6 +514,8 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
     String? name,
     Value<int?> generationId = const Value.absent(),
     Value<int?> evolutionChainId = const Value.absent(),
+    Value<String?> genus = const Value.absent(),
+    Value<String?> flavorText = const Value.absent(),
   }) => SpeciesRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -459,6 +523,8 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
     evolutionChainId: evolutionChainId.present
         ? evolutionChainId.value
         : this.evolutionChainId,
+    genus: genus.present ? genus.value : this.genus,
+    flavorText: flavorText.present ? flavorText.value : this.flavorText,
   );
   SpeciesRow copyWithCompanion(PokemonSpeciesCompanion data) {
     return SpeciesRow(
@@ -470,6 +536,10 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
       evolutionChainId: data.evolutionChainId.present
           ? data.evolutionChainId.value
           : this.evolutionChainId,
+      genus: data.genus.present ? data.genus.value : this.genus,
+      flavorText: data.flavorText.present
+          ? data.flavorText.value
+          : this.flavorText,
     );
   }
 
@@ -479,13 +549,16 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('generationId: $generationId, ')
-          ..write('evolutionChainId: $evolutionChainId')
+          ..write('evolutionChainId: $evolutionChainId, ')
+          ..write('genus: $genus, ')
+          ..write('flavorText: $flavorText')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, generationId, evolutionChainId);
+  int get hashCode =>
+      Object.hash(id, name, generationId, evolutionChainId, genus, flavorText);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -493,7 +566,9 @@ class SpeciesRow extends DataClass implements Insertable<SpeciesRow> {
           other.id == this.id &&
           other.name == this.name &&
           other.generationId == this.generationId &&
-          other.evolutionChainId == this.evolutionChainId);
+          other.evolutionChainId == this.evolutionChainId &&
+          other.genus == this.genus &&
+          other.flavorText == this.flavorText);
 }
 
 class PokemonSpeciesCompanion extends UpdateCompanion<SpeciesRow> {
@@ -501,29 +576,39 @@ class PokemonSpeciesCompanion extends UpdateCompanion<SpeciesRow> {
   final Value<String> name;
   final Value<int?> generationId;
   final Value<int?> evolutionChainId;
+  final Value<String?> genus;
+  final Value<String?> flavorText;
   const PokemonSpeciesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.generationId = const Value.absent(),
     this.evolutionChainId = const Value.absent(),
+    this.genus = const Value.absent(),
+    this.flavorText = const Value.absent(),
   });
   PokemonSpeciesCompanion.insert({
     this.id = const Value.absent(),
     required String name,
     this.generationId = const Value.absent(),
     this.evolutionChainId = const Value.absent(),
+    this.genus = const Value.absent(),
+    this.flavorText = const Value.absent(),
   }) : name = Value(name);
   static Insertable<SpeciesRow> custom({
     Expression<int>? id,
     Expression<String>? name,
     Expression<int>? generationId,
     Expression<int>? evolutionChainId,
+    Expression<String>? genus,
+    Expression<String>? flavorText,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (generationId != null) 'generation_id': generationId,
       if (evolutionChainId != null) 'evolution_chain_id': evolutionChainId,
+      if (genus != null) 'genus': genus,
+      if (flavorText != null) 'flavor_text': flavorText,
     });
   }
 
@@ -532,12 +617,16 @@ class PokemonSpeciesCompanion extends UpdateCompanion<SpeciesRow> {
     Value<String>? name,
     Value<int?>? generationId,
     Value<int?>? evolutionChainId,
+    Value<String?>? genus,
+    Value<String?>? flavorText,
   }) {
     return PokemonSpeciesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       generationId: generationId ?? this.generationId,
       evolutionChainId: evolutionChainId ?? this.evolutionChainId,
+      genus: genus ?? this.genus,
+      flavorText: flavorText ?? this.flavorText,
     );
   }
 
@@ -556,6 +645,12 @@ class PokemonSpeciesCompanion extends UpdateCompanion<SpeciesRow> {
     if (evolutionChainId.present) {
       map['evolution_chain_id'] = Variable<int>(evolutionChainId.value);
     }
+    if (genus.present) {
+      map['genus'] = Variable<String>(genus.value);
+    }
+    if (flavorText.present) {
+      map['flavor_text'] = Variable<String>(flavorText.value);
+    }
     return map;
   }
 
@@ -565,7 +660,9 @@ class PokemonSpeciesCompanion extends UpdateCompanion<SpeciesRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('generationId: $generationId, ')
-          ..write('evolutionChainId: $evolutionChainId')
+          ..write('evolutionChainId: $evolutionChainId, ')
+          ..write('genus: $genus, ')
+          ..write('flavorText: $flavorText')
           ..write(')'))
         .toString();
   }

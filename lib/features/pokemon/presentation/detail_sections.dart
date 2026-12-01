@@ -12,6 +12,12 @@ import 'pokemon_detail_providers.dart';
 import 'pokemon_image.dart';
 import 'type_chip.dart';
 
+// Secciones del detalle inmersivo: todo vive sobre el color del tipo, con el
+// tema de immersiveTheme (texto blanco, chips invertidos).
+
+const _white = Color(0xFFFFFFFF);
+Color _whiteAlpha(double alpha) => _white.withValues(alpha: alpha);
+
 /// Bloque con titulo; el titulo es encabezado para lectores de pantalla.
 class DetailSection extends StatelessWidget {
   const DetailSection({super.key, required this.title, required this.child});
@@ -22,13 +28,17 @@ class DetailSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             header: true,
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
           ),
           const SizedBox(height: 8),
           child,
@@ -38,7 +48,46 @@ class DetailSection extends StatelessWidget {
   }
 }
 
+/// Etiqueta con borde blanco semitransparente (tipos, region).
+class DetailPill extends StatelessWidget {
+  const DetailPill({super.key, required this.label, this.icon});
+
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: _whiteAlpha(0.15),
+        border: Border.all(color: _whiteAlpha(0.6)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: _white),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: _white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Identidad (RF-DET-01), formas (RF-DET-08), shiny (RF-DET-09) y region.
+/// Numero, nombre y tipos a la izquierda; la imagen grande a la derecha.
 class DetailHeader extends StatelessWidget {
   const DetailHeader({
     super.key,
@@ -62,81 +111,244 @@ class DetailHeader extends StatelessWidget {
     final url = showShiny && shiny != null ? shiny : pokemon.imageUrl;
     final generation = pokemon.species?.generation;
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Column(
-        children: [
-          Hero(
-            tag: heroTag,
-            child: SizedBox(
-              width: 220,
-              height: 220,
-              child: PokemonImage(
-                key: ValueKey(url),
-                url: url,
-                cacheWidth: 440,
-                semanticLabel: showShiny
-                    ? l10n.shinyImageOf(displayName(pokemon.name))
-                    : l10n.imageOf(displayName(pokemon.name)),
-                placeholder: Center(
-                  child: Icon(
-                    Icons.image_outlined,
-                    size: 48,
-                    semanticLabel: l10n.loadingImage,
+    final text = Theme.of(context).textTheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // La imagen ocupa casi la mitad: grande en telefonos, con tope en tablets.
+        final imageSize = (constraints.maxWidth * 0.48).clamp(120.0, 280.0);
+        return Stack(
+          children: [
+            // Formas decorativas: dan profundidad sin tapar contenido.
+            Positioned(
+              right: -imageSize * 0.25,
+              top: -imageSize * 0.1,
+              child: _Circle(size: imageSize * 1.3, alpha: 0.1),
+            ),
+            Positioned(
+              right: imageSize * 0.75,
+              top: imageSize * 0.85,
+              child: _Circle(size: imageSize * 0.35, alpha: 0.08),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              pokedexNumber(pokemon.nationalNumber),
+                              style: text.titleMedium?.copyWith(
+                                color: _whiteAlpha(0.85),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                displayName(pokemon.name),
+                                style: text.headlineMedium?.copyWith(
+                                  color: _white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final slot in pokemon.types)
+                                  DetailPill(label: typeLabel(l10n, slot.type)),
+                                if (generation != null)
+                                  DetailPill(
+                                    icon: Icons.public,
+                                    label: generationLabel(generation),
+                                  ),
+                              ],
+                            ),
+                            if (shiny != null) ...[
+                              const SizedBox(height: 4),
+                              FilterChip(
+                                avatar: const Icon(
+                                  Icons.auto_awesome,
+                                  size: 18,
+                                ),
+                                label: Text(l10n.shiny),
+                                tooltip: showShiny
+                                    ? l10n.showNormal
+                                    : l10n.showShiny,
+                                selected: showShiny,
+                                onSelected: (_) => onToggleShiny(),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      Hero(
+                        tag: heroTag,
+                        child: SizedBox.square(
+                          dimension: imageSize,
+                          child: PokemonImage(
+                            key: ValueKey(url),
+                            url: url,
+                            cacheWidth: (imageSize * 2).round(),
+                            semanticLabel: showShiny
+                                ? l10n.shinyImageOf(displayName(pokemon.name))
+                                : l10n.imageOf(displayName(pokemon.name)),
+                            placeholder: Center(
+                              child: Icon(
+                                Icons.image_outlined,
+                                size: 48,
+                                color: _whiteAlpha(0.85),
+                                semanticLabel: l10n.loadingImage,
+                              ),
+                            ),
+                            fallback: Center(
+                              child: Icon(
+                                Icons.image_not_supported_outlined,
+                                size: 48,
+                                color: _whiteAlpha(0.85),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                fallback: const Center(
-                  child: Icon(Icons.image_not_supported_outlined, size: 48),
-                ),
+                  if (detail.forms.length > 1) ...[
+                    Text(l10n.forms, style: text.labelLarge),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final form in detail.forms)
+                          ChoiceChip(
+                            label: Text(displayName(form.name)),
+                            selected: form.id == pokemon.id,
+                            onSelected: form.id == pokemon.id
+                                ? null
+                                : (_) => onSelectForm(form),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
-          ),
-          Text(
-            '#${pokemon.nationalNumber} ${displayName(pokemon.name)}',
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            alignment: WrapAlignment.center,
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Circle extends StatelessWidget {
+  const _Circle({required this.size, required this.alpha});
+
+  final double size;
+  final double alpha;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: _whiteAlpha(alpha),
+      ),
+    ),
+  );
+}
+
+/// Pestaña Detalles: altura, peso, categoria y habilidades en columnas,
+/// la descripcion de la especie y, debajo, el resto de RF-DET-03/06/07.
+class DetailsTab extends StatelessWidget {
+  const DetailsTab({super.key, required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final pokemon = detail.pokemon;
+    final l10n = context.l10n;
+    final abilities = [
+      for (final entry in detail.abilities)
+        if (!entry.isHidden) displayName(entry.ability.name),
+    ];
+    final description =
+        detail.flavorText ??
+        (detail.hasFullDetail ? l10n.noDescription : l10n.shownAfterDetail);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final slot in pokemon.types) TypeChip(type: slot.type),
-              if (generation != null)
-                Chip(
-                  avatar: const Icon(Icons.public, size: 18),
-                  label: Text(generationLabel(generation)),
-                ),
+              _Fact(label: l10n.height, value: formatHeight(pokemon.height)),
+              _Fact(label: l10n.weight, value: formatWeight(pokemon.weight)),
+              _Fact(label: l10n.category, value: categoryLabel(detail.genus)),
+              _Fact(
+                label: l10n.abilities,
+                value: abilities.isEmpty ? '-' : abilities.join('\n'),
+              ),
             ],
           ),
-          if (shiny != null)
-            FilterChip(
-              avatar: const Icon(Icons.auto_awesome, size: 18),
-              label: Text(l10n.shiny),
-              tooltip: showShiny ? l10n.showNormal : l10n.showShiny,
-              selected: showShiny,
-              onSelected: (_) => onToggleShiny(),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Text(
+            description,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: _white, height: 1.6),
+          ),
+        ),
+        AbilitiesSection(abilities: detail.abilities),
+        MatchupsSection(pokemon: pokemon),
+        MetadataSection(detail: detail),
+      ],
+    );
+  }
+}
+
+/// Etiqueta arriba en blanco suave y valor debajo en blanco solido.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: text.labelMedium?.copyWith(color: _whiteAlpha(0.85)),
             ),
-          if (detail.forms.length > 1) ...[
-            const SizedBox(height: 8),
-            Text(l10n.forms, style: Theme.of(context).textTheme.labelLarge),
-            Wrap(
-              spacing: 8,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final form in detail.forms)
-                  ChoiceChip(
-                    label: Text(displayName(form.name)),
-                    selected: form.id == pokemon.id,
-                    onSelected: form.id == pokemon.id
-                        ? null
-                        : (_) => onSelectForm(form),
-                  ),
-              ],
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: text.bodyMedium?.copyWith(
+                color: _white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -151,6 +363,7 @@ class StatsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
     if (detail.stats.isEmpty) {
       return DetailSection(
         title: l10n.baseStats,
@@ -174,22 +387,34 @@ class StatsSection extends StatelessWidget {
               ),
               excludeSemantics: true,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    SizedBox(width: 88, child: Text(statLabel(l10n, stat))),
                     SizedBox(
-                      width: 40,
+                      width: 64,
+                      child: Text(
+                        statShortLabel(l10n, stat),
+                        style: text.labelLarge?.copyWith(
+                          color: _white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 36,
                       child: Text(
                         '${stat.baseValue}',
                         textAlign: TextAlign.end,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: LinearProgressIndicator(
                         value: stat.baseValue / maxBaseStat,
-                        minHeight: 8,
+                        minHeight: 12,
+                        color: _white,
+                        backgroundColor: _whiteAlpha(0.3),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                     SizedBox(
@@ -197,17 +422,21 @@ class StatsSection extends StatelessWidget {
                       child: Text(
                         '${statPercent(stat)}%',
                         textAlign: TextAlign.end,
+                        style: text.bodySmall?.copyWith(
+                          color: _whiteAlpha(0.85),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
+          const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: Text(
               l10n.statTotal(total),
-              style: Theme.of(context).textTheme.titleSmall,
+              style: text.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -240,6 +469,7 @@ class AbilitiesSection extends StatelessWidget {
                       children: [
                         Wrap(
                           spacing: 8,
+                          runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
@@ -247,14 +477,14 @@ class AbilitiesSection extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             if (entry.isHidden)
-                              Chip(
-                                label: Text(l10n.hiddenAbility),
-                                visualDensity: VisualDensity.compact,
-                              ),
+                              DetailPill(label: l10n.hiddenAbility),
                           ],
                         ),
                         if (entry.ability.effectSummary != null)
-                          Text(summarizeEffect(entry.ability.effectSummary!)),
+                          Text(
+                            summarizeEffect(entry.ability.effectSummary!),
+                            style: TextStyle(color: _whiteAlpha(0.85)),
+                          ),
                       ],
                     ),
                   ),
@@ -325,7 +555,8 @@ class MatchupsSection extends ConsumerWidget {
   }
 }
 
-/// Linea o arbol con ramas y trigger principal (RF-DET-04).
+/// Un paso por fila: [origen] -> condicion -> [evolucion]. Varias filas con
+/// el mismo origen son las ramas (RF-DET-04).
 class EvolutionSection extends StatelessWidget {
   const EvolutionSection({
     super.key,
@@ -354,37 +585,38 @@ class EvolutionSection extends StatelessWidget {
     final members = {
       for (final member in detail.evolutionMembers) member.speciesId: member,
     };
-    Widget memberChip(int speciesId) {
-      final member = members[speciesId];
-      final pokemonId = member?.pokemonId;
-      final isCurrent = speciesId == detail.pokemon.species?.id;
-      return ActionChip(
-        label: Text(displayName(member?.name ?? '#$speciesId')),
-        avatar: isCurrent ? const Icon(Icons.place, size: 18) : null,
-        tooltip: pokemonId == null ? l10n.notStored : l10n.openDetail,
-        onPressed: pokemonId == null || isCurrent
-            ? null
-            : () => onOpen(pokemonId),
-      );
-    }
+    Widget member(int speciesId) => _EvolutionMember(
+      speciesId: speciesId,
+      member: members[speciesId],
+      isCurrent: speciesId == detail.pokemon.species?.id,
+      onOpen: onOpen,
+    );
 
     return DetailSection(
       title: l10n.evolutions,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Una fila por paso: varias con el mismo origen son las ramas.
           for (final step in detail.evolutions)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Wrap(
-                spacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
                 children: [
-                  memberChip(step.fromSpeciesId),
-                  const Icon(Icons.arrow_forward, size: 18),
-                  memberChip(step.toSpeciesId),
-                  Text(evolutionTrigger(l10n, step)),
+                  Expanded(child: member(step.fromSpeciesId)),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Icon(Icons.arrow_forward, color: _white),
+                        const SizedBox(height: 4),
+                        Text(
+                          evolutionTrigger(l10n, step),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: _whiteAlpha(0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(child: member(step.toSpeciesId)),
                 ],
               ),
             ),
@@ -394,7 +626,83 @@ class EvolutionSection extends StatelessWidget {
   }
 }
 
-/// Peso, altura y egg groups (RF-DET-07).
+/// Imagen y nombre; tocarlo abre su detalle si esta guardado.
+class _EvolutionMember extends StatelessWidget {
+  const _EvolutionMember({
+    required this.speciesId,
+    required this.member,
+    required this.isCurrent,
+    required this.onOpen,
+  });
+
+  final int speciesId;
+  final EvolutionMember? member;
+  final bool isCurrent;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final name = displayName(member?.name ?? '#$speciesId');
+    final pokemonId = member?.pokemonId;
+    final canOpen = pokemonId != null && !isCurrent;
+    final content = Padding(
+      padding: const EdgeInsets.all(4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: _whiteAlpha(isCurrent ? 0.25 : 0.12),
+            ),
+            child: SizedBox.square(
+              dimension: 80,
+              child: PokemonImage(
+                url: member?.imageUrl,
+                cacheWidth: 160,
+                semanticLabel: l10n.imageOf(name),
+                placeholder: const SizedBox.shrink(),
+                fallback: Icon(
+                  Icons.catching_pokemon,
+                  size: 40,
+                  color: _whiteAlpha(0.85),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: _white,
+              fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+    return Semantics(
+      label: isCurrent ? l10n.currentPokemon(name) : name,
+      button: canOpen,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: pokemonId == null ? l10n.notStored : l10n.openDetail,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: canOpen ? () => onOpen(pokemonId) : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: content,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Egg groups y cantidad de juegos (RF-DET-07); altura y peso van arriba.
 class MetadataSection extends StatelessWidget {
   const MetadataSection({super.key, required this.detail});
 
@@ -402,42 +710,24 @@ class MetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pokemon = detail.pokemon;
     final l10n = context.l10n;
     final eggGroups = detail.eggGroups.isEmpty
         ? (detail.hasFullDetail ? l10n.none : '-')
         : detail.eggGroups.map((group) => displayName(group.name)).join(', ');
     return DetailSection(
       title: l10n.facts,
-      child: Wrap(
-        spacing: 24,
-        runSpacing: 8,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Fact(label: l10n.height, value: formatHeight(pokemon.height)),
-          _Fact(label: l10n.weight, value: formatWeight(pokemon.weight)),
           _Fact(label: l10n.eggGroups, value: eggGroups),
-          if (detail.versionGroups.isNotEmpty)
-            _Fact(label: l10n.games, value: '${detail.versionGroups.length}'),
+          _Fact(
+            label: l10n.games,
+            value: detail.versionGroups.isEmpty
+                ? '-'
+                : '${detail.versionGroups.length}',
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
-        Text(value, style: Theme.of(context).textTheme.bodyLarge),
-      ],
     );
   }
 }
@@ -500,6 +790,8 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                   key: detailVersionMenuKey,
                   isExpanded: true,
                   value: selected,
+                  iconEnabledColor: _white,
+                  underline: Container(height: 1, color: _whiteAlpha(0.6)),
                   onChanged: (id) => setState(() => _versionGroupId = id),
                   items: [
                     for (final group in groups.reversed)
@@ -512,6 +804,7 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                       ),
                   ],
                 ),
+                const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
@@ -549,27 +842,47 @@ class _MovesSliverState extends ConsumerState<MovesSliver> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(l10n.noMoves),
                   ),
+                const SizedBox(height: 8),
               ],
             ),
           ),
         ),
-        SliverList.builder(
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            final move = items[index];
-            final details = [
-              if (move.learnMethod == 'level-up') l10n.moveLevel(move.level),
-              if (_method == null) learnMethodLabel(l10n, move.learnMethod),
-              if (move.type != null) typeLabel(l10n, move.type!),
-              if (move.power != null) l10n.movePower(move.power!),
-              if (move.accuracy != null) l10n.moveAccuracy(move.accuracy!),
-            ];
-            return ListTile(
-              dense: true,
-              title: Text(displayName(move.name)),
-              subtitle: Text(details.join(' · ')),
-            );
-          },
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          sliver: SliverList.builder(
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final move = items[index];
+              final details = [
+                if (move.learnMethod == 'level-up') l10n.moveLevel(move.level),
+                if (_method == null) learnMethodLabel(l10n, move.learnMethod),
+                if (move.type != null) typeLabel(l10n, move.type!),
+                if (move.power != null) l10n.movePower(move.power!),
+                if (move.accuracy != null) l10n.moveAccuracy(move.accuracy!),
+              ];
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: ListTile(
+                  dense: true,
+                  tileColor: _whiteAlpha(0.12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  title: Text(
+                    displayName(move.name),
+                    style: const TextStyle(
+                      color: _white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    details.join(' · '),
+                    style: TextStyle(color: _whiteAlpha(0.85)),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ],
     );
