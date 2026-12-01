@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/home_app_bar.dart';
 import '../../../app/home_shell.dart';
 import '../../../l10n/l10n.dart';
 import '../../pokemon/presentation/pokemon_card.dart';
@@ -17,7 +18,10 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navFavorites)),
+      appBar: HomeAppBar(
+        tab: HomeTab.favorites,
+        title: context.l10n.navFavorites,
+      ),
       body: const SafeArea(child: FavoritesPageBody()),
     );
   }

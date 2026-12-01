@@ -28,6 +28,12 @@ class GraphqlPokemonDetailSource implements RemotePokemonDetailSource {
           name
           evolution_chain_id
           generation { id name region { name } }
+          pokemonspeciesnames(where: {language_id: {_eq: 9}}) { genus }
+          pokemonspeciesflavortexts(
+            where: {language_id: {_eq: 9}}
+            order_by: {version_id: desc}
+            limit: 1
+          ) { flavor_text }
           pokemonegggroups { egggroup { id name } }
           evolutionchain {
             pokemonspecies(order_by: {id: asc}) {

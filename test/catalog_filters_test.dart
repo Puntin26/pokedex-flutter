@@ -227,17 +227,34 @@ void main() {
       await settle(tester);
     }
 
+    // La tarjeta muestra el nombre con mayuscula inicial.
+    String shown(String name) => name[0].toUpperCase() + name.substring(1);
+
     List<String> visibleNames(WidgetTester tester) => [
       for (final name in ['bulbasaur', 'charmander', 'pikachu', 'chikorita'])
-        if (find.text(name).evaluate().isNotEmpty) name,
+        if (find.text(shown(name)).evaluate().isNotEmpty) name,
     ];
 
-    Future<void> choose(WidgetTester tester, Key menu, String option) async {
-      await tester.tap(find.byKey(menu));
+    Future<void> openSheet(WidgetTester tester, Key button) async {
+      await tester.tap(find.byKey(button));
       await tester.pumpAndSettle();
+    }
+
+    // Tocar fuera de la hoja la cierra (si la opcion no la cerro ya).
+    Future<void> closeSheet(WidgetTester tester) async {
+      if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+        await tester.tapAt(const Offset(200, 20));
+        await tester.pumpAndSettle();
+      }
+      await settle(tester);
+    }
+
+    // La opcion de la hoja se dibuja encima: es la ultima con ese texto.
+    Future<void> choose(WidgetTester tester, Key button, String option) async {
+      await openSheet(tester, button);
       await tester.tap(find.text(option).last);
       await tester.pumpAndSettle();
-      await settle(tester);
+      await closeSheet(tester);
     }
 
     testWidgets('El buscador filtra la lista tras el debounce', (tester) async {
@@ -260,39 +277,44 @@ void main() {
       expect(visibleNames(tester), hasLength(4));
     });
 
-    testWidgets('Filtra por tipo y por generacion desde los menus', (
+    testWidgets('Filtra por tipo y por generacion desde las hojas', (
       tester,
     ) async {
       await seed(tester);
       await mount(tester);
 
-      await choose(tester, catalogTypeMenuKey, 'Planta');
+      await choose(tester, catalogFiltersButtonKey, 'Planta');
       expect(visibleNames(tester), ['bulbasaur', 'chikorita']);
+      // El icono avisa que hay un filtro activo.
+      expect(find.bySemanticsLabel('Filtros (activo)'), findsOneWidget);
 
-      await choose(tester, catalogGenerationMenuKey, 'Gen II · Johto');
+      await choose(tester, catalogGenerationsButtonKey, 'Gen II · Johto');
       expect(visibleNames(tester), ['chikorita']);
 
-      await choose(tester, catalogTypeMenuKey, 'Todos los tipos');
-      await choose(tester, catalogGenerationMenuKey, 'Todas las generaciones');
+      await choose(tester, catalogFiltersButtonKey, 'Todos los tipos');
+      await choose(
+        tester,
+        catalogGenerationsButtonKey,
+        'Todas las generaciones',
+      );
       expect(visibleNames(tester), hasLength(4));
+      expect(find.bySemanticsLabel('Filtros (activo)'), findsNothing);
     });
 
     testWidgets('Ordena por total y alterna el sentido', (tester) async {
       await seed(tester);
       await mount(tester);
-      await choose(tester, catalogSortMenuKey, 'Total base');
+      await choose(tester, catalogSortButtonKey, 'Total base');
 
-      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      double top(String name) => tester.getTopLeft(find.text(shown(name))).dy;
       expect(top('charmander'), lessThan(top('pikachu')));
 
+      await openSheet(tester, catalogSortButtonKey);
       await tester.tap(find.byKey(catalogDirectionButtonKey));
-      await tester.pump();
-      await settle(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Orden descendente'), findsOneWidget);
+      await closeSheet(tester);
       expect(top('pikachu'), lessThan(top('charmander')));
-      expect(
-        find.bySemanticsLabel(RegExp('Orden descendente')),
-        findsOneWidget,
-      );
     });
 
     testWidgets('Sin resultados ofrece limpiar los filtros', (tester) async {
@@ -372,19 +394,24 @@ void main() {
             .text,
         'i',
       );
-      // La tarjeta tambien dice "Planta"; se mira el menu de tipo.
+      // La tarjeta tambien dice "Planta"; se mira el chip de la hoja.
+      await openSheet(tester, catalogFiltersButtonKey);
       expect(
-        find.descendant(
-          of: find.byKey(catalogTypeMenuKey),
-          matching: find.text('Planta'),
-        ),
-        findsOneWidget,
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Planta'))
+            .selected,
+        isTrue,
       );
-      expect(find.text('Nombre'), findsOneWidget);
+      await closeSheet(tester);
+      await openSheet(tester, catalogSortButtonKey);
       expect(
-        find.bySemanticsLabel(RegExp('Orden descendente')),
-        findsOneWidget,
+        tester
+            .widget<ListTile>(find.widgetWithText(ListTile, 'Nombre'))
+            .selected,
+        isTrue,
       );
+      expect(find.text('Orden descendente'), findsOneWidget);
+      await closeSheet(tester);
     });
 
     testWidgets('Cambiar un filtro en pantalla queda guardado en app_setting', (
@@ -392,7 +419,7 @@ void main() {
     ) async {
       await seed(tester);
       await mount(tester);
-      await choose(tester, catalogTypeMenuKey, 'Fuego');
+      await choose(tester, catalogFiltersButtonKey, 'Fuego');
       final saved = await tester.runAsync(
         () => LocalSettingsRepository(database).read(catalogQuerySettingKey),
       );
@@ -404,6 +431,7 @@ void main() {
     ) async {
       await seed(tester);
       await mount(tester);
+      await openSheet(tester, catalogFiltersButtonKey);
 
       await tester.enterText(find.byKey(catalogAbilityFieldKey), 'over');
       await tester.pump();

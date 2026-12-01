@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/app/language_menu.dart';
 import 'package:pokedex/app/locale_controller.dart';
 import 'package:pokedex/core/database/local_settings_repository.dart';
@@ -12,6 +13,7 @@ import 'package:pokedex/l10n/app_localizations_es.dart';
 import 'package:pokedex/l10n/l10n.dart';
 
 import 'support/app_harness.dart';
+import 'support/home_navigation.dart';
 
 Set<String> arbKeys(String locale) {
   final json = jsonDecode(
@@ -67,18 +69,23 @@ void main() {
     setUp(() => app = AppHarness());
     tearDown(() => app.database.close());
 
-    Finder navLabel(String text) => find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text(text),
-    );
+    // "Pokémon" se escribe igual en ambos idiomas: se mira "Favoritos".
+    // Si el menu ya estaba abierto (tras cambiar idioma) se deja abierto.
+    Future<void> expectNav(WidgetTester tester, String label) async {
+      final wasOpen = find.byType(HomeDrawer).evaluate().isNotEmpty;
+      if (!wasOpen) await openHomeMenu(tester);
+      expect(drawerItem(label), findsOneWidget);
+      if (!wasOpen) {
+        await closeHomeMenu(tester);
+      }
+    }
 
     testWidgets('Con el dispositivo en ingles, toda la app esta en ingles', (
       tester,
     ) async {
       await app.mount(tester, locale: const Locale('en'));
 
-      expect(navLabel('Catalog'), findsOneWidget);
-      expect(navLabel('Favorites'), findsOneWidget);
+      await expectNav(tester, 'Favorites');
       expect(find.text('No Pokémon saved yet.'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
       expect(find.text('No saved data'), findsOneWidget);
@@ -87,37 +94,40 @@ void main() {
     testWidgets('Un idioma sin traduccion usa espanol', (tester) async {
       await app.mount(tester, locale: const Locale('fr'));
 
-      expect(navLabel('Catálogo'), findsOneWidget);
+      await expectNav(tester, 'Favoritos');
     });
 
     testWidgets('El menu cambia el idioma y se conserva tras reiniciar', (
       tester,
     ) async {
       await app.mount(tester);
-      expect(navLabel('Catálogo'), findsOneWidget);
+      await expectNav(tester, 'Favoritos');
 
+      await openHomeMenu(tester);
       await tester.tap(find.byKey(languageMenuKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('English'));
       await app.settle(tester);
 
-      expect(navLabel('Catalog'), findsOneWidget);
+      await expectNav(tester, 'Favorites');
       expect(find.byTooltip('Language'), findsOneWidget);
       final saved = await tester.runAsync(
         () => LocalSettingsRepository(app.database).read(localeSettingKey),
       );
       expect(saved, 'en');
+      await closeHomeMenu(tester);
 
       // Reinicio: nuevo alcance sobre la misma base, dispositivo en espanol.
       app.dispose();
       await app.mount(tester);
-      expect(navLabel('Catalog'), findsOneWidget);
+      await expectNav(tester, 'Favorites');
 
+      await openHomeMenu(tester);
       await tester.tap(find.byKey(languageMenuKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('System language'));
       await app.settle(tester);
-      expect(navLabel('Catálogo'), findsOneWidget);
+      await expectNav(tester, 'Favoritos');
     });
   });
 }

@@ -57,6 +57,8 @@ void main() {
         );
         expect(detail.pokemon.shinyImageUrl, endsWith('shiny/133.png'));
         expect(detail.eggGroups.single.name, 'ground');
+        expect(detail.genus, 'Evolution Pokémon');
+        expect(detail.flavorText, startsWith('Its genetic code'));
         expect(detail.evolutionMembers.map((member) => member.name), [
           'eevee',
           'vaporeon',

@@ -47,8 +47,18 @@ class PokemonDetailPage extends ConsumerStatefulWidget {
   ConsumerState<PokemonDetailPage> createState() => _PokemonDetailPageState();
 }
 
-class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
+class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage>
+    with SingleTickerProviderStateMixin {
   bool _showShiny = false;
+  // Detalles, Movimientos, Estadisticas, Evoluciones.
+  late final TabController _tabs = TabController(length: 4, vsync: this)
+    ..addListener(() => setState(() {}));
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
 
   void _retry() => ref
       .read(detailSyncControllerProvider(widget.pokemonId).notifier)
@@ -66,61 +76,71 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
     final detail = ref.watch(pokemonDetailProvider(widget.pokemonId));
     final sync = ref.watch(detailSyncControllerProvider(widget.pokemonId));
     final pokemon = detail.value?.pokemon;
-    final l10n = context.l10n;
-    // El detalle toma el color del tipo principal del Pokemon (RF-CAT-07).
+    // Toda la pantalla toma el color del tipo principal (RF-CAT-07).
+    final types = pokemon?.types ?? const <PokemonTypeSlot>[];
+    final background = immersiveTypeColor(
+      types.isEmpty ? null : types.first.type.name,
+    );
     return Theme(
-      data: pokemonTheme(Theme.of(context), [
-        for (final slot in pokemon?.types ?? const <PokemonTypeSlot>[])
-          slot.type.name,
-      ]),
+      data: immersiveTheme(background),
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            pokemon == null
-                ? l10n.pokemonFallbackTitle
-                : displayName(pokemon.name),
+        appBar: pokemon == null
+            ? AppBar(
+                backgroundColor: background,
+                title: Text(context.l10n.pokemonFallbackTitle),
+              )
+            : null,
+        body: switch (detail) {
+          AsyncData(value: final PokemonDetail value) => _content(
+            value,
+            sync,
+            background,
           ),
-          actions: [
-            if (detail.value case final PokemonDetail value) ...[
-              IconButton(
-                tooltip: l10n.pokemonCardOpen,
-                icon: const Icon(Icons.style),
-                onPressed: () =>
-                    Navigator.of(context).push(pokemonCardRoute(value)),
-              ),
-              IconButton(
-                tooltip: l10n.share,
-                icon: const Icon(Icons.share),
-                onPressed: () =>
-                    ref.read(shareTextProvider)(shareText(l10n, value.pokemon)),
-              ),
-              ?widget.action?.call(value.pokemon),
-            ],
-          ],
-        ),
-        body: SafeArea(
-          child: switch (detail) {
-            AsyncData(value: final PokemonDetail value) => _content(
-              value,
-              sync,
-            ),
-            AsyncData() => _notStored(sync),
-            AsyncError() => _message(
-              l10n.detailReadError,
+          AsyncData() => SafeArea(child: _notStored(sync)),
+          AsyncError() => SafeArea(
+            child: _message(
+              context.l10n.detailReadError,
               onRetry: () =>
                   ref.invalidate(pokemonDetailProvider(widget.pokemonId)),
             ),
-            _ => const Center(child: CircularProgressIndicator()),
-          },
-        ),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
       ),
     );
   }
 
-  Widget _content(PokemonDetail detail, AsyncValue<void> sync) {
+  Widget _content(
+    PokemonDetail detail,
+    AsyncValue<void> sync,
+    Color background,
+  ) {
+    final l10n = context.l10n;
     return ReadableWidth(
       child: CustomScrollView(
         slivers: [
+          SliverAppBar(
+            pinned: true,
+            backgroundColor: background,
+            surfaceTintColor: const Color(0x00000000),
+            scrolledUnderElevation: 0,
+            actions: [
+              IconButton(
+                tooltip: l10n.pokemonCardOpen,
+                icon: const Icon(Icons.style),
+                onPressed: () =>
+                    Navigator.of(context).push(pokemonCardRoute(detail)),
+              ),
+              IconButton(
+                tooltip: l10n.share,
+                icon: const Icon(Icons.share),
+                onPressed: () => ref.read(shareTextProvider)(
+                  shareText(l10n, detail.pokemon),
+                ),
+              ),
+              ?widget.action?.call(detail.pokemon),
+            ],
+          ),
           SliverToBoxAdapter(
             child: DetailHeader(
               detail: detail,
@@ -131,19 +151,59 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
             ),
           ),
           SliverToBoxAdapter(child: _syncNotice(detail, sync)),
-          SliverToBoxAdapter(child: StatsSection(detail: detail)),
-          SliverToBoxAdapter(
-            child: AbilitiesSection(abilities: detail.abilities),
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _TabsHeader(
+              tabBar: _tabBar(context),
+              background: background,
+            ),
           ),
-          SliverToBoxAdapter(child: MatchupsSection(pokemon: detail.pokemon)),
+          // Solo se construye la pestana activa; Movimientos sigue perezosa.
+          switch (_tabs.index) {
+            0 => SliverToBoxAdapter(child: DetailsTab(detail: detail)),
+            1 => MovesSliver(detail: detail),
+            2 => SliverToBoxAdapter(child: StatsSection(detail: detail)),
+            _ => SliverToBoxAdapter(
+              child: EvolutionSection(detail: detail, onOpen: _open),
+            ),
+          },
           SliverToBoxAdapter(
-            child: EvolutionSection(detail: detail, onOpen: _open),
+            child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
           ),
-          SliverToBoxAdapter(child: MetadataSection(detail: detail)),
-          MovesSliver(detail: detail),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
+    );
+  }
+
+  TabBar _tabBar(BuildContext context) {
+    final l10n = context.l10n;
+    const white = Color(0xFFFFFFFF);
+    // En telefonos o con texto grande las 4 pestanas no caben: se desplazan.
+    final scrollable =
+        MediaQuery.sizeOf(context).width < 600 ||
+        MediaQuery.textScalerOf(context).scale(1) > 1.2;
+    return TabBar(
+      controller: _tabs,
+      isScrollable: scrollable,
+      tabAlignment: scrollable ? TabAlignment.start : TabAlignment.fill,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+      labelColor: white,
+      unselectedLabelColor: white.withValues(alpha: 0.75),
+      labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+      unselectedLabelStyle: const TextStyle(fontSize: 15),
+      dividerColor: const Color(0x00000000),
+      indicatorSize: TabBarIndicatorSize.label,
+      indicator: const UnderlineTabIndicator(
+        borderSide: BorderSide(color: white, width: 3),
+        borderRadius: BorderRadius.all(Radius.circular(2)),
+        insets: EdgeInsets.symmetric(horizontal: 8),
+      ),
+      tabs: [
+        Tab(height: 48, text: l10n.detailTabDetails),
+        Tab(height: 48, text: l10n.moves),
+        Tab(height: 48, text: l10n.detailTabStats),
+        Tab(height: 48, text: l10n.evolutions),
+      ],
     );
   }
 
@@ -222,4 +282,25 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage> {
       context.l10n.connectToDownload,
     _ => failureMessage(context.l10n, error),
   };
+}
+
+/// Fila de pestanas fija bajo la barra, sobre el mismo color de fondo.
+class _TabsHeader extends SliverPersistentHeaderDelegate {
+  _TabsHeader({required this.tabBar, required this.background});
+
+  final TabBar tabBar;
+  final Color background;
+
+  @override
+  double get minExtent => tabBar.preferredSize.height;
+
+  @override
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
+      ColoredBox(color: background, child: tabBar);
+
+  @override
+  bool shouldRebuild(_TabsHeader oldDelegate) => true;
 }

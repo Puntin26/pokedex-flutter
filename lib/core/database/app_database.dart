@@ -39,14 +39,18 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'pokedex'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
     // Paso a paso con la copia del esquema de cada version (schema_versions.dart):
     // cada paso solo agrega o recrea tablas vacias; nunca se borran datos.
-    onUpgrade: stepByStep(from1To2: _migrateToV2, from2To3: _migrateToV3),
+    onUpgrade: stepByStep(
+      from1To2: _migrateToV2,
+      from2To3: _migrateToV3,
+      from3To4: _migrateToV4,
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
@@ -109,5 +113,11 @@ class AppDatabase extends _$AppDatabase {
     await m.createTable(schema.pokemonMove);
     await m.createIndex(schema.pokemonMoveByVersion);
     await m.addColumn(schema.pokemon, schema.pokemon.shinyImageUrl);
+  }
+
+  // v3 -> v4: categoria y descripcion de la especie (columnas nulas).
+  static Future<void> _migrateToV4(Migrator m, Schema4 schema) async {
+    await m.addColumn(schema.species, schema.species.genus);
+    await m.addColumn(schema.species, schema.species.flavorText);
   }
 }

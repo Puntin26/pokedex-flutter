@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/connection_indicator.dart';
 import 'package:pokedex/app/favorites_dependencies.dart';
+import 'package:pokedex/app/home_app_bar.dart';
 import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/favorites/data/local_favorites_repository.dart';
@@ -10,8 +11,10 @@ import 'package:pokedex/features/favorites/domain/favorite.dart';
 import 'package:pokedex/features/favorites/presentation/favorite_button.dart';
 import 'package:pokedex/features/favorites/presentation/favorites_page.dart';
 import 'package:pokedex/features/pokemon/data/local_pokemon_repository.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
 import 'package:pokedex/core/domain/sync_metadata.dart';
 
+import 'support/home_navigation.dart';
 import 'support/app_harness.dart';
 
 class FailingFavorites extends LocalFavoritesRepository {
@@ -76,37 +79,78 @@ void main() {
     tearDown(() => app.database.close());
 
     Future<void> openTab(WidgetTester tester, String label) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(label),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await goToHomeTab(tester, label);
       await app.settle(tester);
     }
 
+    // La tarjeta muestra el nombre con mayuscula inicial.
     Finder heartOf(String name) => find.descendant(
-      of: find.ancestor(of: find.text(name), matching: find.byType(Card)),
+      of: find.ancestor(
+        of: find.text(name[0].toUpperCase() + name.substring(1)),
+        matching: find.byType(PokemonCard),
+      ),
       matching: find.byType(FavoriteButton),
     );
 
-    testWidgets('Barra inferior con 3 pestanas e indicador siempre visible', (
+    testWidgets('Menu lateral con 3 opciones e indicador siempre visible', (
       tester,
     ) async {
       await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
       await app.mount(tester);
-      for (final label in ['Catálogo', 'Favoritos', 'Trivia']) {
-        expect(
-          find.descendant(
-            of: find.byType(NavigationBar),
-            matching: find.text(label),
-          ),
-          findsOneWidget,
-        );
-        await openTab(tester, label);
+      for (final label in ['Pokémon', 'Favoritos', 'Trivia']) {
+        await openHomeMenu(tester);
+        expect(drawerItem(label), findsOneWidget);
+        await tester.tap(drawerItem(label));
+        await tester.pumpAndSettle();
+        await app.settle(tester);
+        // El menu se cierra al elegir y el indicador sigue a la vista.
+        expect(find.byType(HomeDrawer), findsNothing);
         expect(find.byType(ConnectionIndicator), findsOneWidget);
       }
+    });
+
+    testWidgets('Cada seccion tiene su barra con titulo y color propios', (
+      tester,
+    ) async {
+      await app.mount(tester);
+      for (final (label, tab) in [
+        ('Favoritos', HomeTab.favorites),
+        ('Trivia', HomeTab.trivia),
+      ]) {
+        await openTab(tester, label);
+        final bar = find.ancestor(
+          of: find.text(label).hitTestable(),
+          matching: find.byType(HomeAppBar),
+        );
+        expect(bar, findsOneWidget, reason: label);
+        final appBar = tester.widget<AppBar>(
+          find.descendant(of: bar, matching: find.byType(AppBar)),
+        );
+        // El mismo color que su opcion en el menu lateral.
+        expect(appBar.backgroundColor, homeTabColor(tab), reason: label);
+      }
+    });
+
+    testWidgets('El menu marca la pantalla actual y cuenta los favoritos', (
+      tester,
+    ) async {
+      await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
+      await app.mount(tester);
+      await openHomeMenu(tester);
+      // Sin favoritos no hay contador; la opcion actual se anuncia elegida.
+      expect(
+        tester.getSemantics(drawerItem('Pokémon')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      await closeHomeMenu(tester);
+
+      await tester.tap(find.byTooltip('Agregar bulbasaur a favoritos'));
+      await app.settle(tester);
+      await openHomeMenu(tester);
+      expect(
+        find.descendant(of: find.byType(HomeDrawer), matching: find.text('1')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Atras desde otra pestana vuelve al catalogo', (tester) async {
@@ -141,11 +185,11 @@ void main() {
         expect(find.byIcon(Icons.favorite), findsOneWidget);
 
         await openTab(tester, 'Favoritos');
-        expect(find.text('bulbasaur'), findsWidgets);
+        expect(find.text('Bulbasaur'), findsWidgets);
         expect(
           find.descendant(
             of: find.byType(FavoritesPageBody),
-            matching: find.text('charmander'),
+            matching: find.text('Charmander'),
           ),
           findsNothing,
         );
@@ -184,7 +228,7 @@ void main() {
         expect(restored!.single.createdAt, DateTime.utc(2026, 11, 20));
 
         // El catalogo refleja el estado sin recargar (RF-FAV-04).
-        await openTab(tester, 'Catálogo');
+        await openTab(tester, 'Pokémon');
         expect(
           find.bySemanticsLabel('Quitar bulbasaur de favoritos'),
           findsOneWidget,
@@ -234,7 +278,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(FavoritesPageBody),
-          matching: find.text('bulbasaur'),
+          matching: find.text('Bulbasaur'),
         ),
         findsOneWidget,
       );

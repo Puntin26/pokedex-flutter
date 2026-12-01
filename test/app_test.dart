@@ -65,11 +65,11 @@ class FailingRepository extends LocalPokemonRepository {
   }
 }
 
-// La lista del catalogo; el buscador tiene su propio Scrollable.
-final catalogList = find.descendant(
-  of: find.byType(ListView),
-  matching: find.byType(Scrollable),
-);
+// La lista del catalogo. El buscador va dentro de ella y tiene su propio
+// Scrollable: el de la lista es el primero.
+final catalogList = find
+    .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
+    .first;
 
 // Deja avanzar SQLite en tiempo real sin esperar una descarga pendiente.
 Future<void> pumpUntil(WidgetTester tester, bool Function() ready) async {
@@ -187,9 +187,9 @@ void main() {
       await mount(tester);
       await pumpUntil(
         tester,
-        () => find.text('pokemon-1').evaluate().isNotEmpty,
+        () => find.text('Pokemon 1').evaluate().isNotEmpty,
       );
-      expect(find.text('#1'), findsOneWidget);
+      expect(find.text('#001'), findsOneWidget);
       expect(find.text('Actualizando catálogo...'), findsOneWidget);
       expect(
         container!.read(pokemonCatalogStateProvider).status,
@@ -202,8 +202,8 @@ void main() {
         tester,
         () => find.text('Sin conexión a Internet.').evaluate().isNotEmpty,
       );
-      expect(find.text('pokemon-1'), findsOneWidget);
-      expect(find.text('pokemon-2'), findsOneWidget);
+      expect(find.text('Pokemon 1'), findsOneWidget);
+      expect(find.text('Pokemon 2'), findsOneWidget);
       expect(find.text('Reintentar'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -225,17 +225,17 @@ void main() {
         tester,
         () =>
             remote.offsets.length == 2 &&
-            find.text('pokemon-1').evaluate().isNotEmpty,
+            find.text('Pokemon 1').evaluate().isNotEmpty,
       );
       expect(container!.read(localCatalogProvider).value, hasLength(30));
       expect(container!.read(catalogMetadataProvider).value!.nextOffset, 30);
       expect(find.text('Actualizando catálogo...'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('pokemon-30'),
+        find.text('Pokemon 30'),
         400,
         scrollable: catalogList,
       );
-      expect(find.text('pokemon-30'), findsOneWidget);
+      expect(find.text('Pokemon 30'), findsOneWidget);
 
       // Esta ruta comprueba el Navigator sin agregar otra pantalla al producto.
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
@@ -299,7 +299,7 @@ void main() {
     await pumpUntil(
       tester,
       () =>
-          find.text('pokemon-1').evaluate().isNotEmpty &&
+          find.text('Pokemon 1').evaluate().isNotEmpty &&
           find.text('Reintentar').evaluate().isEmpty,
     );
     expect(remote.offsets, [0, 0]);
@@ -326,7 +326,7 @@ void main() {
     unawaited(container!.read(catalogSyncControllerProvider.notifier).retry());
     await pumpUntil(tester, () => remote.offsets.length == 3);
     expect(remote.offsets, [0, 2, 2]);
-    expect(find.text('pokemon-1'), findsOneWidget);
+    expect(find.text('Pokemon 1'), findsOneWidget);
     response.complete(catalogResponse([catalogRow(3)], total: 3));
     await pumpUntil(
       tester,
@@ -336,11 +336,11 @@ void main() {
     );
     // La barra inferior deja el tercero bajo el borde: se desplaza hasta el.
     await tester.scrollUntilVisible(
-      find.text('pokemon-3'),
+      find.text('Pokemon 3'),
       200,
       scrollable: catalogList,
     );
-    expect(find.text('pokemon-3'), findsOneWidget);
+    expect(find.text('Pokemon 3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -369,11 +369,11 @@ void main() {
       );
       // Con la barra de filtros el cuarto queda bajo el borde: se desplaza hasta el.
       await tester.scrollUntilVisible(
-        find.text('pokemon-4'),
+        find.text('Pokemon 4'),
         200,
         scrollable: catalogList,
       );
-      expect(find.text('pokemon-4'), findsOneWidget);
+      expect(find.text('Pokemon 4'), findsOneWidget);
       expect(remote.offsets, [0, 2, 0, 2]);
       expect(tester.takeException(), isNull);
     },
@@ -392,7 +392,7 @@ void main() {
       await savePokemon(tester, [7]);
       await pumpUntil(
         tester,
-        () => find.text('pokemon-7').evaluate().isNotEmpty,
+        () => find.text('Pokemon 7').evaluate().isNotEmpty,
       );
       await tester.runAsync(
         () => local.updateSyncStatus(
@@ -405,7 +405,7 @@ void main() {
         tester,
         () => find.text('Reintentar').evaluate().isNotEmpty,
       );
-      expect(find.text('pokemon-7'), findsOneWidget);
+      expect(find.text('Pokemon 7'), findsOneWidget);
       expect(remote.offsets, [0]);
     },
   );

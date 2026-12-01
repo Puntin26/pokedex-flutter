@@ -138,6 +138,9 @@ class PokemonSpecies extends Table {
       integer().nullable().references(Generations, #id)();
   IntColumn get evolutionChainId =>
       integer().nullable().check(evolutionChainId.isBiggerThanValue(0))();
+  // Categoria ("Flame Pokemon") y descripcion en ingles; las trae el detalle.
+  TextColumn get genus => text().nullable()();
+  TextColumn get flavorText => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

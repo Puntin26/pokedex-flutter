@@ -8,6 +8,7 @@ import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/domain/sync_failure.dart';
 import 'package:pokedex/features/pokemon/data/local_pokemon_detail_repository.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_detail_sync_coordinator.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/responsive.dart';
 import 'package:pokedex/features/trivia/domain/trivia_generator.dart';
@@ -15,6 +16,7 @@ import 'package:pokedex/features/trivia/domain/trivia_generator.dart';
 import 'support/app_harness.dart';
 import 'support/detail_response.dart';
 import 'support/fake_detail_source.dart';
+import 'support/home_navigation.dart';
 
 const gen1 = Generation(id: 1, name: 'generation-i', regionName: 'kanto');
 
@@ -118,6 +120,15 @@ void main() {
         semantics.dispose();
       });
 
+      testWidgets('Menu lateral abierto', (tester) async {
+        useBrightness(tester, brightness);
+        final semantics = tester.ensureSemantics();
+        await mount(tester);
+        await openHomeMenu(tester);
+        await audit(tester);
+        semantics.dispose();
+      });
+
       testWidgets('Favoritos vacio', (tester) async {
         useBrightness(tester, brightness);
         final semantics = tester.ensureSemantics();
@@ -149,7 +160,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         await app.seed(tester, [entry(133, 'eevee')]);
         await mount(tester);
-        await tester.tap(find.text('eevee'));
+        await tester.tap(find.text('Eevee'));
         await tester.pumpAndSettle();
         await app.settle(tester);
         await tester.pumpAndSettle();
@@ -199,6 +210,10 @@ void main() {
       await openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab.name);
     }
+    // El menu lateral tambien cabe al 200 %.
+    await openHomeMenu(tester);
+    expect(tester.takeException(), isNull, reason: 'menu');
+    await closeHomeMenu(tester);
     await tester.ensureVisible(find.text('Jugar'));
     await tester.tap(find.text('Jugar'));
     await app.settle(tester);
@@ -206,14 +221,21 @@ void main() {
     expect(tester.takeException(), isNull);
 
     await openTab(tester, HomeTab.catalog);
-    final eevee = find.text('eevee');
+    // La trivia tambien puede mostrar "Eevee": se busca la tarjeta.
+    final eevee = find.descendant(
+      of: find.byType(PokemonCard),
+      matching: find.text('Eevee'),
+    );
     await tester.scrollUntilVisible(
       eevee,
       300,
-      scrollable: find.descendant(
-        of: find.byType(ResponsiveCardList),
-        matching: find.byType(Scrollable),
-      ),
+      // La primera es la lista; el buscador dentro de ella trae otra.
+      scrollable: find
+          .descendant(
+            of: find.byType(ResponsiveCardList),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(eevee);
     await tester.pumpAndSettle();

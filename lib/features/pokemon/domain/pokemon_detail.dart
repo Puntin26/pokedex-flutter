@@ -101,6 +101,8 @@ class PokemonDetailDownload {
     required List<EvolutionStep> evolutions,
     required List<VersionGroup> versionGroups,
     required List<PokemonMove> moves,
+    this.genus,
+    this.flavorText,
   }) : stats = List.unmodifiable(stats),
        eggGroups = List.unmodifiable(eggGroups),
        chainSpecies = List.unmodifiable(chainSpecies),
@@ -116,6 +118,9 @@ class PokemonDetailDownload {
   final List<EvolutionStep> evolutions;
   final List<VersionGroup> versionGroups;
   final List<PokemonMove> moves;
+  // Categoria ("Flame Pokemon") y descripcion de la especie; pueden faltar.
+  final String? genus;
+  final String? flavorText;
 
   String? get shinyImageUrl => pokemon.shinyImageUrl;
 }
@@ -158,6 +163,8 @@ class PokemonDetail {
     required List<EvolutionStep> evolutions,
     required List<Pokemon> forms,
     required List<VersionGroup> versionGroups,
+    this.genus,
+    this.flavorText,
     this.updatedAt,
   }) : abilities = List.unmodifiable(abilities),
        stats = List.unmodifiable(stats),
@@ -176,6 +183,8 @@ class PokemonDetail {
   // Formas de la misma especie (Alola, Galar...), incluida esta.
   final List<Pokemon> forms;
   final List<VersionGroup> versionGroups;
+  final String? genus;
+  final String? flavorText;
   // Ultima descarga del detalle; null si solo hay datos del catalogo.
   final DateTime? updatedAt;
 

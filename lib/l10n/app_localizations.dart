@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @navCatalog.
   ///
   /// In es, this message translates to:
-  /// **'Catálogo'**
+  /// **'Pokémon'**
   String get navCatalog;
 
   /// No description provided for @navFavorites.
@@ -1165,6 +1165,174 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Oscuro'**
   String get themeDark;
+
+  /// No description provided for @detailTabDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles'**
+  String get detailTabDetails;
+
+  /// No description provided for @detailTabStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas'**
+  String get detailTabStats;
+
+  /// No description provided for @category.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get category;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin descripción.'**
+  String get noDescription;
+
+  /// No description provided for @currentPokemon.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, Pokémon actual'**
+  String currentPokemon(String name);
+
+  /// No description provided for @statShortHp.
+  ///
+  /// In es, this message translates to:
+  /// **'PS'**
+  String get statShortHp;
+
+  /// No description provided for @statShortAttack.
+  ///
+  /// In es, this message translates to:
+  /// **'ATQ'**
+  String get statShortAttack;
+
+  /// No description provided for @statShortDefense.
+  ///
+  /// In es, this message translates to:
+  /// **'DEF'**
+  String get statShortDefense;
+
+  /// No description provided for @statShortSpecialAttack.
+  ///
+  /// In es, this message translates to:
+  /// **'AT.E'**
+  String get statShortSpecialAttack;
+
+  /// No description provided for @statShortSpecialDefense.
+  ///
+  /// In es, this message translates to:
+  /// **'DEF.E'**
+  String get statShortSpecialDefense;
+
+  /// No description provided for @statShortSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'VEL'**
+  String get statShortSpeed;
+
+  /// No description provided for @catalogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca Pokémon por nombre y usa los filtros para afinar la lista.'**
+  String get catalogSubtitle;
+
+  /// No description provided for @catalogSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué Pokémon buscas?'**
+  String get catalogSearchHint;
+
+  /// No description provided for @filters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get filters;
+
+  /// No description provided for @filterActive.
+  ///
+  /// In es, this message translates to:
+  /// **'{filter} (activo)'**
+  String filterActive(String filter);
+
+  /// No description provided for @drawerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu guía Pokémon, también sin conexión'**
+  String get drawerSubtitle;
+
+  /// No description provided for @drawerCatalogHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora, busca y filtra'**
+  String get drawerCatalogHint;
+
+  /// No description provided for @drawerFavoritesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus Pokémon guardados'**
+  String get drawerFavoritesHint;
+
+  /// No description provided for @drawerTriviaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién es ese Pokémon?'**
+  String get drawerTriviaHint;
+
+  /// No description provided for @drawerFooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de PokeAPI · se guardan en tu teléfono'**
+  String get drawerFooter;
+
+  /// No description provided for @triviaHeadline.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién es ese Pokémon?'**
+  String get triviaHeadline;
+
+  /// No description provided for @triviaRuleQuestions.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} preguntas'**
+  String triviaRuleQuestions(int count);
+
+  /// No description provided for @triviaRuleTime.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds} s por pregunta'**
+  String triviaRuleTime(int seconds);
+
+  /// No description provided for @triviaRuleBonus.
+  ///
+  /// In es, this message translates to:
+  /// **'Bonus por rapidez'**
+  String get triviaRuleBonus;
+
+  /// No description provided for @triviaStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count}'**
+  String triviaStreak(int count);
+
+  /// No description provided for @triviaBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor racha: {count}'**
+  String triviaBestStreak(int count);
+
+  /// No description provided for @triviaStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{stars} de 3 estrellas'**
+  String triviaStars(int stars);
+
+  /// No description provided for @triviaReveal.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Es {name}!'**
+  String triviaReveal(String name);
 }
 
 class _AppLocalizationsDelegate

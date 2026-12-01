@@ -12,16 +12,16 @@ void main() {
   setUpAll(() => verifier = SchemaVerifier(GeneratedHelper()));
 
   // Cada version inicial migra a un esquema identico al de una instalacion nueva.
-  for (final from in [1, 2]) {
-    test('v$from -> v3 produce exactamente el esquema actual', () async {
+  for (final from in [1, 2, 3]) {
+    test('v$from -> v4 produce exactamente el esquema actual', () async {
       final schema = await verifier.schemaAt(from);
       final database = AppDatabase(schema.newConnection());
       addTearDown(database.close);
-      await verifier.migrateAndValidate(database, 3);
+      await verifier.migrateAndValidate(database, 4);
     });
   }
 
-  test('v1 -> v3 conserva catalogo, tipos, favoritos y progreso de sync', () async {
+  test('v1 -> v4 conserva catalogo, tipos, favoritos y progreso de sync', () async {
     final schema = await verifier.schemaAt(1);
     final v1 = schema.rawDatabase;
     // Fechas como segundos Unix: el formato que usa Drift en v1.
@@ -41,7 +41,7 @@ void main() {
 
     final database = AppDatabase(schema.newConnection());
     addTearDown(database.close);
-    await verifier.migrateAndValidate(database, 3);
+    await verifier.migrateAndValidate(database, 4);
 
     final pokemon = await (database.select(
       database.pokemonRecords,
@@ -79,11 +79,11 @@ void main() {
     expect(await database.select(database.appSettings).get(), hasLength(1));
   });
 
-  test('v3 hace cumplir las llaves foraneas de las tablas nuevas', () async {
+  test('v4 hace cumplir las llaves foraneas de las tablas nuevas', () async {
     final schema = await verifier.schemaAt(1);
     final database = AppDatabase(schema.newConnection());
     addTearDown(database.close);
-    await verifier.migrateAndValidate(database, 3);
+    await verifier.migrateAndValidate(database, 4);
 
     await expectLater(
       database
@@ -99,7 +99,7 @@ void main() {
     );
   });
 
-  test('v2 -> v3 conserva datos v2 y agrega shiny y version groups', () async {
+  test('v2 -> v4 conserva datos v2 y agrega shiny y version groups', () async {
     final schema = await verifier.schemaAt(2);
     schema.rawDatabase.execute('''
       INSERT INTO generation (id, name, region_name)
@@ -119,7 +119,7 @@ void main() {
 
     final database = AppDatabase(schema.newConnection());
     addTearDown(database.close);
-    await verifier.migrateAndValidate(database, 3);
+    await verifier.migrateAndValidate(database, 4);
 
     final pokemon = await database.select(database.pokemonRecords).getSingle();
     expect(pokemon.baseStatTotal, 318);
@@ -158,4 +158,27 @@ void main() {
         );
     expect(await database.select(database.pokemonMoves).get(), hasLength(1));
   });
+
+  test(
+    'v3 -> v4 conserva la especie y agrega categoria y descripcion',
+    () async {
+      final schema = await verifier.schemaAt(3);
+      schema.rawDatabase.execute('''
+      INSERT INTO species (id, name, evolution_chain_id) VALUES (6, 'charizard', 2);
+    ''');
+
+      final database = AppDatabase(schema.newConnection());
+      addTearDown(database.close);
+      await verifier.migrateAndValidate(database, 4);
+
+      final species = await database
+          .select(database.pokemonSpecies)
+          .getSingle();
+      expect(species.name, 'charizard');
+      expect(species.evolutionChainId, 2);
+      // Nulas hasta la proxima descarga del detalle.
+      expect(species.genus, isNull);
+      expect(species.flavorText, isNull);
+    },
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/app/theme.dart';
 import 'package:pokedex/app/theme_menu.dart';
 import 'package:pokedex/app/theme_mode_controller.dart';
@@ -7,6 +8,7 @@ import 'package:pokedex/core/database/local_settings_repository.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
 
 import 'support/app_harness.dart';
+import 'support/home_navigation.dart';
 
 /// Relacion de contraste WCAG 2.1 entre dos colores opacos.
 double contrast(Color a, Color b) {
@@ -66,7 +68,7 @@ void main() {
     tearDown(() => app.database.close());
 
     Brightness brightnessOf(WidgetTester tester) =>
-        Theme.of(tester.element(find.byType(NavigationBar))).brightness;
+        Theme.of(tester.element(find.byType(HomeShell))).brightness;
 
     testWidgets('Sigue al sistema y el menu fija oscuro tras reiniciar', (
       tester,
@@ -80,6 +82,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(brightnessOf(tester), Brightness.light);
 
+      await openHomeMenu(tester);
       await tester.tap(find.byKey(themeMenuKey));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Oscuro'));
@@ -99,37 +102,38 @@ void main() {
       expect(brightnessOf(tester), Brightness.dark);
     });
 
-    testWidgets('Los chips de tipo llevan el color de su tipo (RF-CAT-07)', (
+    testWidgets('La tarjeta lleva el color de su tipo (RF-CAT-07)', (
       tester,
     ) async {
       await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
       await app.mount(tester);
 
-      final chip = tester.widget<Chip>(
-        find.descendant(
-          of: find.byType(PokemonCard),
-          matching: find.byType(Chip),
-        ),
+      final card = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(PokemonCard),
+              matching: find.byType(Material),
+            )
+            .first,
       );
-      expect(
-        chip.backgroundColor,
-        typeColorScheme('grass', Brightness.light).primaryContainer,
-      );
+      expect(card.color, immersiveTypeColor('grass'));
       expect(find.text('Planta'), findsOneWidget);
     });
 
     testWidgets('El detalle toma el color del tipo principal', (tester) async {
       await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
       await app.mount(tester);
-      await tester.tap(find.text('bulbasaur'));
+      await tester.tap(find.text('Bulbasaur'));
       await tester.pumpAndSettle();
       await app.settle(tester);
 
-      final appBar = tester.element(find.byType(AppBar).last);
-      expect(
-        Theme.of(appBar).colorScheme.primary,
-        typeColorScheme('grass', Brightness.light).primary,
-      );
+      // Fondo inmersivo: toda la pantalla con el verde de Planta.
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).last);
+      final background =
+          scaffold.backgroundColor ??
+          Theme.of(tester.element(find.byType(Scaffold).last))
+              .scaffoldBackgroundColor;
+      expect(background, immersiveTypeColor('grass'));
     });
 
     testWidgets('Modo oscuro con texto al 200 % sin desbordes', (tester) async {
@@ -147,11 +151,37 @@ void main() {
     final app = AppHarness();
     addTearDown(app.database.close);
     await app.mount(tester);
+    await openHomeMenu(tester);
     await tester.tap(find.byKey(themeMenuKey));
     await tester.pumpAndSettle();
 
     for (final label in ['Tema del sistema', 'Claro', 'Oscuro']) {
       expect(find.text(label), findsOneWidget);
+    }
+  });
+
+  test('Detalle inmersivo: texto blanco suave legible en cada tipo (AA)', () {
+    const white = Color(0xFFFFFFFF);
+    for (final type in [...typeNames, null]) {
+      final background = immersiveTypeColor(type);
+      // Peor caso de la pantalla: blanco al 75 % sobre un velo blanco del 15 %.
+      final veiled = Color.alphaBlend(
+        white.withValues(alpha: 0.15),
+        background,
+      );
+      final soft = Color.alphaBlend(white.withValues(alpha: 0.75), veiled);
+      expect(contrast(soft, veiled), greaterThanOrEqualTo(4.5), reason: type);
+      // Conserva el tono del tipo (solo se oscurece).
+      if (type != null) {
+        expect(
+          (HSLColor.fromColor(background).hue -
+                  HSLColor.fromColor(typeSeedColor(type)).hue)
+              .abs(),
+          // Redondeo a 8 bits por canal: el tono se mueve apenas.
+          lessThan(3),
+          reason: type,
+        );
+      }
     }
   });
 }

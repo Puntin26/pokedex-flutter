@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/image_dependencies.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
+import 'package:pokedex/features/pokemon/presentation/pokemon_image.dart';
+import 'package:pokedex/features/pokemon/presentation/type_chip.dart';
 
 import 'support/fake_image_store.dart';
 import 'support/l10n.dart';
@@ -33,6 +35,7 @@ Widget scoped(Widget child, [FakeImageStore? store]) => ProviderScope(
 );
 
 void main() {
+  cardLayoutTests();
   testWidgets('Carga la imagen desde HTTP local sin cambiar el espacio', (
     tester,
   ) async {
@@ -126,9 +129,11 @@ void main() {
         ),
       ),
     );
-    expect(find.text('#1'), findsOneWidget);
+    expect(find.text('#001'), findsOneWidget);
     expect(find.text('#10001'), findsNothing);
-    expect(find.text('bulbasaur'), findsOneWidget);
+    // El tipo lleva icono ademas del nombre.
+    expect(find.byIcon(Icons.eco), findsOneWidget);
+    expect(find.text('Bulbasaur'), findsOneWidget);
     expect(find.text('Planta'), findsOneWidget);
     expect(find.text('Veneno'), findsOneWidget);
     expect(find.text('Sin imagen'), findsOneWidget);
@@ -155,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Sin imagen'), findsOneWidget);
-    expect(find.text('bulbasaur'), findsOneWidget);
+    expect(find.text('Bulbasaur'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -183,7 +188,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(Chip), findsOneWidget);
+    expect(find.byType(TypeBadge), findsOneWidget);
     expect(find.text('Planta'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -191,3 +196,55 @@ void main() {
 
 // Permite solo a esta prueba usar su servidor HTTP de loopback.
 class _LocalImageHttpOverrides extends HttpOverrides {}
+
+void cardLayoutTests() {
+  testWidgets('El fondo de color ocupa todo el ancho y contiene corazon e '
+      'imagen', (tester) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const heartKey = Key('heart');
+    await tester.pumpWidget(
+      scoped(
+        MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                PokemonCard(
+                  pokemon: pokemon(twoTypes: false),
+                  trailing: IconButton(
+                    key: heartKey,
+                    onPressed: () {},
+                    icon: const Icon(Icons.favorite_border),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final cardFinder = find.byType(PokemonCard);
+    final background = tester.getRect(
+      find.descendant(of: cardFinder, matching: find.byType(Material)).first,
+    );
+    // 400 de pantalla menos 8 de margen por lado.
+    expect(background.width, 384);
+    final heart = tester.getRect(find.byKey(heartKey));
+    final image = tester.getRect(
+      find.descendant(of: cardFinder, matching: find.byType(PokemonImage)),
+    );
+    // El corazon queda dentro del color y la imagen no lo tapa.
+    expect(background.contains(heart.topLeft), isTrue);
+    expect(background.contains(heart.bottomRight), isTrue);
+    expect(heart.overlaps(image), isFalse);
+    // La imagen va dentro del margen derecho y sobresale solo por arriba.
+    expect(image.right, lessThanOrEqualTo(background.right - 12));
+    expect(image.top, background.top - 16);
+    expect(tester.takeException(), isNull);
+  });
+}

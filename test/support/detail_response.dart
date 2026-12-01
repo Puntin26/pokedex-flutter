@@ -167,6 +167,14 @@ Map<String, dynamic> detailRow({
     'id': speciesId,
     'name': 'eevee',
     'evolution_chain_id': 67,
+    'pokemonspeciesnames': [
+      <String, dynamic>{'genus': 'Evolution Pokémon'},
+    ],
+    'pokemonspeciesflavortexts': [
+      <String, dynamic>{
+        'flavor_text': 'Its genetic code is\nirregular.\fIt may mutate.',
+      },
+    ],
     'generation': <String, dynamic>{
       'id': 1,
       'name': 'generation-i',

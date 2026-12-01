@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Pokédex';
 
   @override
-  String get navCatalog => 'Catalog';
+  String get navCatalog => 'Pokémon';
 
   @override
   String get navFavorites => 'Favorites';
@@ -648,4 +648,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeDark => 'Dark';
+
+  @override
+  String get detailTabDetails => 'Details';
+
+  @override
+  String get detailTabStats => 'Stats';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get noDescription => 'No description.';
+
+  @override
+  String currentPokemon(String name) {
+    return '$name, current Pokémon';
+  }
+
+  @override
+  String get statShortHp => 'HP';
+
+  @override
+  String get statShortAttack => 'ATK';
+
+  @override
+  String get statShortDefense => 'DEF';
+
+  @override
+  String get statShortSpecialAttack => 'S.ATK';
+
+  @override
+  String get statShortSpecialDefense => 'S.DEF';
+
+  @override
+  String get statShortSpeed => 'SPD';
+
+  @override
+  String get catalogSubtitle =>
+      'Search for Pokémon by name and use the filters to narrow the list.';
+
+  @override
+  String get catalogSearchHint => 'What Pokémon are you looking for?';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String filterActive(String filter) {
+    return '$filter (active)';
+  }
+
+  @override
+  String get drawerSubtitle => 'Your Pokémon guide, even offline';
+
+  @override
+  String get drawerCatalogHint => 'Explore, search and filter';
+
+  @override
+  String get drawerFavoritesHint => 'Your saved Pokémon';
+
+  @override
+  String get drawerTriviaHint => 'Who\'s that Pokémon?';
+
+  @override
+  String get drawerFooter => 'Data from PokeAPI · stored on your phone';
+
+  @override
+  String get triviaHeadline => 'Who\'s that Pokémon?';
+
+  @override
+  String triviaRuleQuestions(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String triviaRuleTime(int seconds) {
+    return '$seconds s per question';
+  }
+
+  @override
+  String get triviaRuleBonus => 'Speed bonus';
+
+  @override
+  String triviaStreak(int count) {
+    return '$count streak';
+  }
+
+  @override
+  String triviaBestStreak(int count) {
+    return 'Best streak: $count';
+  }
+
+  @override
+  String triviaStars(int stars) {
+    return '$stars of 3 stars';
+  }
+
+  @override
+  String triviaReveal(String name) {
+    return 'It\'s $name!';
+  }
 }

@@ -7,7 +7,10 @@ import 'theme_mode_controller.dart';
 const themeMenuKey = Key('theme-menu');
 
 class ThemeMenu extends ConsumerWidget {
-  const ThemeMenu({super.key});
+  const ThemeMenu({super.key, this.iconColor});
+
+  /// Color del icono (blanco sobre el encabezado del menu lateral).
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,6 +24,7 @@ class ThemeMenu extends ConsumerWidget {
     ];
     return PopupMenuButton<ThemeMode>(
       key: themeMenuKey,
+      iconColor: iconColor,
       tooltip: l10n.themeMenu,
       icon: Icon(Icons.brightness_6_outlined, semanticLabel: l10n.themeMenu),
       onSelected: ref.read(themeModeControllerProvider.notifier).select,
