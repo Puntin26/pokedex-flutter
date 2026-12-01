@@ -22,15 +22,19 @@ class PokemonCard extends StatelessWidget {
   });
 
   final Pokemon pokemon;
-  // Accion en la esquina de la tarjeta (el corazon); la compone quien la usa.
+  // Accion junto al numero (el corazon); la compone quien la usa.
   final Widget? trailing;
   // Abre el detalle; la imagen vuela con Hero si hay etiqueta (RF-COM-02).
   final VoidCallback? onTap;
   final Object? heroTag;
 
   // Cuanto sobresale la imagen por encima de la tarjeta.
-  static const _overhang = 18.0;
+  static const _overhang = 16.0;
   static const _imageSize = 108.0;
+  // Margen derecho de la imagen dentro del color.
+  static const _imageRight = 12.0;
+  // Espacio que la columna de texto deja libre para la imagen.
+  static const _textRightPadding = _imageSize + _imageRight + 8;
 
   @override
   Widget build(BuildContext context) {
@@ -45,78 +49,96 @@ class PokemonCard extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Material(
-            color: background,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: InkWell(
-              onTap: onTap,
-              child: Stack(
-                children: [
-                  Positioned(
-                    right: -24,
-                    bottom: -30,
-                    child: PokeballSilhouette(
-                      size: 140,
-                      color: _white.withValues(alpha: 0.12),
-                    ),
-                  ),
-                  Positioned(
-                    right: _imageSize + 8,
-                    top: 8,
-                    child: DotPattern(color: _white.withValues(alpha: 0.15)),
-                  ),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: _imageSize - _overhang + 12,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        16,
-                        12,
-                        _imageSize + 8,
-                        12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            pokedexNumber(pokemon.nationalNumber),
-                            style: text.labelLarge?.copyWith(
-                              color: _white.withValues(alpha: 0.85),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            displayName(pokemon.name),
-                            style: text.headlineSmall?.copyWith(
-                              color: _white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: [
-                              for (final slot in pokemon.types)
-                                TypeBadge(type: slot.type),
-                            ],
-                          ),
-                        ],
+          // Un hijo sin posicion de Stack recibe restricciones flojas y se
+          // encogeria al ancho del texto: se fuerza todo el ancho.
+          SizedBox(
+            width: double.infinity,
+            child: Material(
+              color: background,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: InkWell(
+                onTap: onTap,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      right: -24,
+                      bottom: -30,
+                      child: PokeballSilhouette(
+                        size: 140,
+                        color: _white.withValues(alpha: 0.12),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      right: _textRightPadding,
+                      top: 8,
+                      child: DotPattern(color: _white.withValues(alpha: 0.15)),
+                    ),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: _imageSize - _overhang + 12,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          trailing == null ? 12 : 4,
+                          _textRightPadding,
+                          12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // El corazon va junto al numero: dentro del color y
+                            // lejos de la imagen.
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    pokedexNumber(pokemon.nationalNumber),
+                                    style: text.labelLarge?.copyWith(
+                                      color: _white.withValues(alpha: 0.85),
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                if (trailing != null)
+                                  IconTheme(
+                                    data: const IconThemeData(color: _white),
+                                    child: trailing!,
+                                  ),
+                              ],
+                            ),
+                            Text(
+                              displayName(pokemon.name),
+                              style: text.headlineSmall?.copyWith(
+                                color: _white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                for (final slot in pokemon.types)
+                                  TypeBadge(type: slot.type),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
           // Sobre la tarjeta pero sin tapar el toque: lo recibe el InkWell.
           Positioned(
-            right: 8,
+            right: _imageRight,
             top: -_overhang,
             child: IgnorePointer(
               child: heroTag == null
@@ -124,15 +146,6 @@ class PokemonCard extends StatelessWidget {
                   : Hero(tag: heroTag!, child: image),
             ),
           ),
-          if (trailing != null)
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: IconTheme(
-                data: const IconThemeData(color: _white),
-                child: trailing!,
-              ),
-            ),
         ],
       ),
     );
