@@ -8,6 +8,8 @@ import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/favorites/data/local_favorites_repository.dart';
 import 'package:pokedex/features/favorites/domain/favorite.dart';
+import 'package:pokedex/features/favorites/domain/favorites_repository.dart';
+import 'package:pokedex/features/pokemon/domain/catalog_query.dart';
 import 'package:pokedex/features/favorites/presentation/favorite_button.dart';
 import 'package:pokedex/features/favorites/presentation/favorites_page.dart';
 import 'package:pokedex/features/pokemon/data/local_pokemon_repository.dart';
@@ -22,9 +24,11 @@ class FailingFavorites extends LocalFavoritesRepository {
   bool fail = true;
 
   @override
-  Stream<List<Favorite>> watchFavorites() => fail
+  Stream<List<Favorite>> watchFavorites({
+    CatalogQuery query = defaultFavoritesQuery,
+  }) => fail
       ? Stream.error(StateError('lectura fallida'))
-      : super.watchFavorites();
+      : super.watchFavorites(query: query);
 }
 
 void main() {

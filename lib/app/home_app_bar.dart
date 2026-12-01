@@ -24,10 +24,18 @@ IconData homeTabIcon(HomeTab tab) => switch (tab) {
 /// Barra superior de una seccion: degradado de su color, Pokebola tenue,
 /// icono y titulo en negrita, con esquinas inferiores redondeadas.
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomeAppBar({super.key, required this.tab, required this.title});
+  const HomeAppBar({
+    super.key,
+    required this.tab,
+    required this.title,
+    this.actions = const [],
+  });
 
   final HomeTab tab;
   final String title;
+
+  /// Botones a la derecha (en blanco sobre el color).
+  final List<Widget> actions;
 
   static const _height = 68.0;
 
@@ -86,6 +94,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ),
       ),
+      actions: actions,
       titleSpacing: 4,
       title: Row(
         children: [

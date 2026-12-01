@@ -749,4 +749,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String triviaReveal(String name) {
     return 'It\'s $name!';
   }
+
+  @override
+  String get sortFavoritedAt => 'Recently added';
+
+  @override
+  String get favoritesSearchHint => 'Search your favorites';
+
+  @override
+  String get favoritesNoResults => 'No favorite matches the search or filters.';
 }

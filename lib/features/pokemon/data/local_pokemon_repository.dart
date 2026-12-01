@@ -6,6 +6,7 @@ import '../../../core/domain/sync_metadata.dart';
 import '../domain/catalog_query.dart';
 import '../domain/pokemon.dart';
 import '../domain/pokemon_repository.dart';
+import 'catalog_query_sql.dart';
 import 'pokemon_row_mapper.dart';
 import 'pokemon_writer.dart';
 
@@ -38,65 +39,8 @@ class LocalPokemonRepository implements PokemonRepository {
     ]);
 
     // Todo el filtrado y el orden ocurre en SQLite, no en Dart (RNF-REN-02).
-    final search = query.normalizedSearch;
-    if (search.isNotEmpty) {
-      select.where(
-        pokemon.name.like('%${_escapeLike(search)}%', escapeChar: r'\'),
-      );
-    }
-    final typeId = query.typeId;
-    if (typeId != null) {
-      // EXISTS y no un where sobre el join: asi el Pokemon conserva sus dos tipos.
-      final filter = database.alias(links, 'type_filter');
-      select.where(
-        existsQuery(
-          database.select(filter)..where(
-            (row) =>
-                row.pokemonId.equalsExp(pokemon.id) & row.typeId.equals(typeId),
-          ),
-        ),
-      );
-    }
-    final abilityId = query.abilityId;
-    if (abilityId != null) {
-      final filter = database.alias(
-        database.pokemonAbilities,
-        'ability_filter',
-      );
-      select.where(
-        existsQuery(
-          database.select(filter)..where(
-            (row) =>
-                row.pokemonId.equalsExp(pokemon.id) &
-                row.abilityId.equals(abilityId),
-          ),
-        ),
-      );
-    }
-    final generationId = query.generationId;
-    if (generationId != null) {
-      select.where(species.generationId.equals(generationId));
-    }
-
-    OrderingTerm by(Expression expression, {NullsOrder? nulls}) =>
-        query.descending
-        ? OrderingTerm.desc(expression, nulls: nulls)
-        : OrderingTerm.asc(expression, nulls: nulls);
-    select.orderBy([
-      switch (query.sort) {
-        CatalogSort.number => by(pokemon.nationalNumber),
-        CatalogSort.name => by(pokemon.name),
-        // Sin total (fila aun no sincronizada) siempre al final.
-        CatalogSort.baseStatTotal => by(
-          pokemon.baseStatTotal,
-          nulls: NullsOrder.last,
-        ),
-      },
-      // Desempate estable; slot mantiene el orden de tipos para el mapper.
-      OrderingTerm.asc(pokemon.nationalNumber),
-      OrderingTerm.asc(pokemon.id),
-      OrderingTerm.asc(links.slot),
-    ]);
+    whereCatalogQuery(database, select, query);
+    select.orderBy(catalogOrdering(database, query));
     return select.watch().map((rows) => mapPokemonRows(rows, database));
   }
 
@@ -185,7 +129,3 @@ class LocalPokemonRepository implements PokemonRepository {
     String? lastError,
   }) => _metadata.updateStatus(resourceKey, status, lastError: lastError);
 }
-
-// El texto del usuario se busca literal: %, _ y \ no actuan como comodines.
-String _escapeLike(String value) =>
-    value.replaceAllMapped(RegExp(r'[\\%_]'), (match) => '\\${match[0]}');

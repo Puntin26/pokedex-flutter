@@ -755,4 +755,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String triviaReveal(String name) {
     return '¡Es $name!';
   }
+
+  @override
+  String get sortFavoritedAt => 'Agregados recientemente';
+
+  @override
+  String get favoritesSearchHint => 'Busca entre tus favoritos';
+
+  @override
+  String get favoritesNoResults =>
+      'Ningún favorito coincide con la búsqueda o los filtros.';
 }

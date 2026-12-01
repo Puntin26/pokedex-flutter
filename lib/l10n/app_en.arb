@@ -205,5 +205,8 @@
   "triviaStreak": "{count} streak",
   "triviaBestStreak": "Best streak: {count}",
   "triviaStars": "{stars} of 3 stars",
-  "triviaReveal": "It's {name}!"
+  "triviaReveal": "It's {name}!",
+  "sortFavoritedAt": "Recently added",
+  "favoritesSearchHint": "Search your favorites",
+  "favoritesNoResults": "No favorite matches the search or filters."
 }

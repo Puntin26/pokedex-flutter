@@ -75,10 +75,14 @@ class PokemonPage extends ConsumerWidget {
             ),
             Column(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(4, 4, 4, 0),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                   child: Row(
-                    children: [HomeMenuButton(), Spacer(), CatalogActions()],
+                    children: [
+                      const HomeMenuButton(),
+                      const Spacer(),
+                      CatalogActions(queryProvider: catalogQueryProvider),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -221,7 +225,7 @@ class _CatalogHeader extends ConsumerWidget {
           const SizedBox(height: 16),
           // Aparece cuando la consulta guardada ya se restauro (milisegundos).
           if (ref.watch(catalogQueryProvider).hasValue)
-            const CatalogSearchField(),
+            CatalogSearchField(queryProvider: catalogQueryProvider),
           for (final notice in notices) ...[const SizedBox(height: 8), notice],
           const SizedBox(height: 8),
         ],

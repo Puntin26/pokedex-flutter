@@ -1333,6 +1333,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¡Es {name}!'**
   String triviaReveal(String name);
+
+  /// No description provided for @sortFavoritedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregados recientemente'**
+  String get sortFavoritedAt;
+
+  /// No description provided for @favoritesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca entre tus favoritos'**
+  String get favoritesSearchHint;
+
+  /// No description provided for @favoritesNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún favorito coincide con la búsqueda o los filtros.'**
+  String get favoritesNoResults;
 }
 
 class _AppLocalizationsDelegate
