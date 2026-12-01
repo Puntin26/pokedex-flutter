@@ -118,6 +118,10 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
       seccion (Favoritos, Trivia) (RF-COM-06, RNF-ACC).
 - [x] 7.4e Trivia rediseñada: escenario con rayos, reloj circular, opciones A-D, racha y
       resultado con trofeo y estrellas (RF-TRV-01..04, RNF-ACC).
+- [x] 7.4f Favoritos con el mismo buscador, filtros y orden que el catalogo (consulta propia
+      y guardada, filtrado en SQLite; orden "agregados recientemente") (RF-FAV-02, RF-FIL-01..04).
+- [x] 7.4g Indicador de conexion como chip arriba a la izquierda en catalogo, favoritos,
+      trivia y detalle; al tocarlo, hoja con procedencia y vigencia (IND-01..07).
 - [ ] (Rec) 7.5 Mapa ilustrado de regiones (RF-COM-07) — solo si sobra tiempo.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).
 

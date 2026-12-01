@@ -1,6 +1,13 @@
 import 'dart:convert';
 
-enum CatalogSort { number, name, baseStatTotal }
+enum CatalogSort {
+  number,
+  name,
+  baseStatTotal,
+
+  /// Fecha en que se marco como favorito; solo tiene sentido en Favoritos.
+  favoritedAt,
+}
 
 const _keep = Object();
 

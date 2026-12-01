@@ -514,5 +514,10 @@
   "triviaStars": "{stars} de 3 estrellas",
   "@triviaStars": {"placeholders": {"stars": {"type": "int"}}},
   "triviaReveal": "¡Es {name}!",
-  "@triviaReveal": {"placeholders": {"name": {"type": "String"}}}
+  "@triviaReveal": {"placeholders": {"name": {"type": "String"}}},
+  "sortFavoritedAt": "Agregados recientemente",
+  "favoritesSearchHint": "Busca entre tus favoritos",
+  "favoritesNoResults": "Ningún favorito coincide con la búsqueda o los filtros.",
+  "connectionDetailsTitle": "Estado de la conexión",
+  "connectionDetailsHint": "Ver detalles de la conexión"
 }

@@ -91,6 +91,14 @@ void main() {
     await tester.pump();
   }
 
+  // Procedencia y vigencia completas estan en la hoja del chip (IND-04).
+  Future<void> openDetails(WidgetTester tester) async {
+    await tester.tap(find.byType(ConnectionIndicator));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Estado de la conexión'), findsOneWidget);
+  }
+
   Future<void> change(WidgetTester tester, ConnectionStatus next) async {
     status.set(next);
     await tester.pump();
@@ -100,12 +108,15 @@ void main() {
     tester,
   ) async {
     await mount(tester, metadata: catalogAt(DateTime(2026, 11, 26, 14, 5)));
+    // El chip: estado y hora; el lector oye todo.
     expect(find.text('Online'), findsOneWidget);
-    expect(find.text('Datos remotos · actualizado 14:05'), findsOneWidget);
+    expect(find.text(' · 14:05'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Online. Datos remotos · actualizado 14:05'),
       findsOneWidget,
     );
+    await openDetails(tester);
+    expect(find.text('Datos remotos · actualizado 14:05'), findsOneWidget);
   });
 
   testWidgets('Offline muestra datos locales aunque esten vigentes', (
@@ -118,6 +129,7 @@ void main() {
     );
     expect(find.text('Offline'), findsOneWidget);
     expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+    await openDetails(tester);
     expect(find.text('Datos locales · actualizado 09:30'), findsOneWidget);
   });
 
@@ -125,6 +137,9 @@ void main() {
     tester,
   ) async {
     await mount(tester, metadata: catalogAt(DateTime(2026, 11, 24, 8, 0)));
+    // En el chip, un icono avisa que los datos son viejos.
+    expect(find.byIcon(Icons.history_toggle_off), findsOneWidget);
+    await openDetails(tester);
     expect(
       find.text('Datos locales · actualizado 24/11 08:00 · desactualizado'),
       findsOneWidget,
@@ -134,6 +149,7 @@ void main() {
   testWidgets('Sin catalogo guardado lo dice', (tester) async {
     await mount(tester, initial: ConnectionStatus.serviceUnavailable);
     expect(find.text('Servicio no disponible'), findsOneWidget);
+    await openDetails(tester);
     expect(find.text('Sin datos guardados'), findsOneWidget);
   });
 
@@ -216,17 +232,23 @@ void main() {
     tester,
   ) async {
     await mount(tester);
-    expect(find.text('Simulación: API caída'), findsNothing);
+    expect(find.byIcon(Icons.science_outlined), findsNothing);
     await tester.longPress(find.byType(ConnectionIndicator));
     await tester.pump();
-    expect(find.text('Simulación: API caída'), findsOneWidget);
+    // En el chip, un icono; el texto en el lector y en la hoja.
+    expect(find.byIcon(Icons.science_outlined), findsOneWidget);
     expect(
       find.bySemanticsLabel(RegExp(r'Simulación: API caída$')),
       findsOneWidget,
     );
+    await openDetails(tester);
+    expect(find.text('Simulación: API caída'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Simulación: API caída'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.longPress(find.byType(ConnectionIndicator));
     await tester.pump();
-    expect(find.text('Simulación: API caída'), findsNothing);
+    expect(find.byIcon(Icons.science_outlined), findsNothing);
   });
 
   testWidgets('Los 4 estados de PA-12 tienen texto, icono y Semantics', (

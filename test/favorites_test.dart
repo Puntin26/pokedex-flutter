@@ -8,6 +8,8 @@ import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/favorites/data/local_favorites_repository.dart';
 import 'package:pokedex/features/favorites/domain/favorite.dart';
+import 'package:pokedex/features/favorites/domain/favorites_repository.dart';
+import 'package:pokedex/features/pokemon/domain/catalog_query.dart';
 import 'package:pokedex/features/favorites/presentation/favorite_button.dart';
 import 'package:pokedex/features/favorites/presentation/favorites_page.dart';
 import 'package:pokedex/features/pokemon/data/local_pokemon_repository.dart';
@@ -22,9 +24,11 @@ class FailingFavorites extends LocalFavoritesRepository {
   bool fail = true;
 
   @override
-  Stream<List<Favorite>> watchFavorites() => fail
+  Stream<List<Favorite>> watchFavorites({
+    CatalogQuery query = defaultFavoritesQuery,
+  }) => fail
       ? Stream.error(StateError('lectura fallida'))
-      : super.watchFavorites();
+      : super.watchFavorites(query: query);
 }
 
 void main() {
@@ -106,6 +110,10 @@ void main() {
         // El menu se cierra al elegir y el indicador sigue a la vista.
         expect(find.byType(HomeDrawer), findsNothing);
         expect(find.byType(ConnectionIndicator), findsOneWidget);
+        // Arriba a la izquierda, bajo la barra, en todas (IND-01).
+        final position = tester.getTopLeft(find.byType(ConnectionIndicator));
+        expect(position.dx, lessThan(24), reason: label);
+        expect(position.dy, lessThan(160), reason: label);
       }
     });
 
