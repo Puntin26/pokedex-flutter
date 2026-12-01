@@ -495,5 +495,10 @@
   "catalogSearchHint": "¿Qué Pokémon buscas?",
   "filters": "Filtros",
   "filterActive": "{filter} (activo)",
-  "@filterActive": {"placeholders": {"filter": {"type": "String"}}}
+  "@filterActive": {"placeholders": {"filter": {"type": "String"}}},
+  "drawerSubtitle": "Tu guía Pokémon, también sin conexión",
+  "drawerCatalogHint": "Explora, busca y filtra",
+  "drawerFavoritesHint": "Tus Pokémon guardados",
+  "drawerTriviaHint": "¿Quién es ese Pokémon?",
+  "drawerFooter": "Datos de PokeAPI · se guardan en tu teléfono"
 }

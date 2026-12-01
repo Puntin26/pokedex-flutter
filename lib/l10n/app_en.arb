@@ -192,5 +192,10 @@
   "catalogSubtitle": "Search for Pokémon by name and use the filters to narrow the list.",
   "catalogSearchHint": "What Pokémon are you looking for?",
   "filters": "Filters",
-  "filterActive": "{filter} (active)"
+  "filterActive": "{filter} (active)",
+  "drawerSubtitle": "Your Pokémon guide, even offline",
+  "drawerCatalogHint": "Explore, search and filter",
+  "drawerFavoritesHint": "Your saved Pokémon",
+  "drawerTriviaHint": "Who's that Pokémon?",
+  "drawerFooter": "Data from PokeAPI · stored on your phone"
 }

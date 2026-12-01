@@ -1255,6 +1255,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{filter} (activo)'**
   String filterActive(String filter);
+
+  /// No description provided for @drawerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu guía Pokémon, también sin conexión'**
+  String get drawerSubtitle;
+
+  /// No description provided for @drawerCatalogHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Explora, busca y filtra'**
+  String get drawerCatalogHint;
+
+  /// No description provided for @drawerFavoritesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus Pokémon guardados'**
+  String get drawerFavoritesHint;
+
+  /// No description provided for @drawerTriviaHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién es ese Pokémon?'**
+  String get drawerTriviaHint;
+
+  /// No description provided for @drawerFooter.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de PokeAPI · se guardan en tu teléfono'**
+  String get drawerFooter;
 }
 
 class _AppLocalizationsDelegate

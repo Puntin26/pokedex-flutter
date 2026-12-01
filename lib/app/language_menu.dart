@@ -8,7 +8,10 @@ const languageMenuKey = Key('language-menu');
 
 /// Cambia el idioma sin salir de la app (util para la demostracion en vivo).
 class LanguageMenu extends ConsumerWidget {
-  const LanguageMenu({super.key});
+  const LanguageMenu({super.key, this.iconColor});
+
+  /// Color del icono (blanco sobre el encabezado del menu lateral).
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,6 +26,7 @@ class LanguageMenu extends ConsumerWidget {
     ];
     return PopupMenuButton<String>(
       key: languageMenuKey,
+      iconColor: iconColor,
       tooltip: l10n.languageMenu,
       icon: Icon(Icons.translate, semanticLabel: l10n.languageMenu),
       onSelected: (code) => ref

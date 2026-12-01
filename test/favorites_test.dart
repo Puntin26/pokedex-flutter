@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/connection_indicator.dart';
 import 'package:pokedex/app/favorites_dependencies.dart';
+import 'package:pokedex/app/home_app_bar.dart';
 import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/favorites/data/local_favorites_repository.dart';
@@ -103,9 +104,53 @@ void main() {
         await tester.pumpAndSettle();
         await app.settle(tester);
         // El menu se cierra al elegir y el indicador sigue a la vista.
-        expect(find.byType(NavigationDrawer), findsNothing);
+        expect(find.byType(HomeDrawer), findsNothing);
         expect(find.byType(ConnectionIndicator), findsOneWidget);
       }
+    });
+
+    testWidgets('Cada seccion tiene su barra con titulo y color propios', (
+      tester,
+    ) async {
+      await app.mount(tester);
+      for (final (label, tab) in [
+        ('Favoritos', HomeTab.favorites),
+        ('Trivia', HomeTab.trivia),
+      ]) {
+        await openTab(tester, label);
+        final bar = find.ancestor(
+          of: find.text(label).hitTestable(),
+          matching: find.byType(HomeAppBar),
+        );
+        expect(bar, findsOneWidget, reason: label);
+        final appBar = tester.widget<AppBar>(
+          find.descendant(of: bar, matching: find.byType(AppBar)),
+        );
+        // El mismo color que su opcion en el menu lateral.
+        expect(appBar.backgroundColor, homeTabColor(tab), reason: label);
+      }
+    });
+
+    testWidgets('El menu marca la pantalla actual y cuenta los favoritos', (
+      tester,
+    ) async {
+      await app.seed(tester, [samplePokemon(1, 'bulbasaur')]);
+      await app.mount(tester);
+      await openHomeMenu(tester);
+      // Sin favoritos no hay contador; la opcion actual se anuncia elegida.
+      expect(
+        tester.getSemantics(drawerItem('Pokémon')),
+        isSemantics(isSelected: true, isButton: true),
+      );
+      await closeHomeMenu(tester);
+
+      await tester.tap(find.byTooltip('Agregar bulbasaur a favoritos'));
+      await app.settle(tester);
+      await openHomeMenu(tester);
+      expect(
+        find.descendant(of: find.byType(HomeDrawer), matching: find.text('1')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Atras desde otra pestana vuelve al catalogo', (tester) async {

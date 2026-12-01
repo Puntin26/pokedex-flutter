@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/home_shell.dart';
 
 /// Opcion del menu lateral con ese texto.
-Finder drawerItem(String label) => find.descendant(
-  of: find.byType(NavigationDrawer),
-  matching: find.text(label),
-);
+Finder drawerItem(String label) =>
+    find.descendant(of: find.byType(HomeDrawer), matching: find.text(label));
 
 /// Abre el menu lateral con el boton de la pantalla visible.
 Future<void> openHomeMenu(WidgetTester tester) async {
@@ -26,7 +24,7 @@ Future<void> closeHomeMenu(WidgetTester tester) async {
   tester
       .state<ScaffoldState>(
         find.ancestor(
-          of: find.byType(NavigationDrawer),
+          of: find.byType(HomeDrawer),
           matching: find.byType(Scaffold),
         ),
       )

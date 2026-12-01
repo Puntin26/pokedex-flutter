@@ -16,6 +16,7 @@ import 'package:pokedex/features/trivia/domain/trivia_generator.dart';
 import 'support/app_harness.dart';
 import 'support/detail_response.dart';
 import 'support/fake_detail_source.dart';
+import 'support/home_navigation.dart';
 
 const gen1 = Generation(id: 1, name: 'generation-i', regionName: 'kanto');
 
@@ -119,6 +120,15 @@ void main() {
         semantics.dispose();
       });
 
+      testWidgets('Menu lateral abierto', (tester) async {
+        useBrightness(tester, brightness);
+        final semantics = tester.ensureSemantics();
+        await mount(tester);
+        await openHomeMenu(tester);
+        await audit(tester);
+        semantics.dispose();
+      });
+
       testWidgets('Favoritos vacio', (tester) async {
         useBrightness(tester, brightness);
         final semantics = tester.ensureSemantics();
@@ -200,6 +210,10 @@ void main() {
       await openTab(tester, tab);
       expect(tester.takeException(), isNull, reason: tab.name);
     }
+    // El menu lateral tambien cabe al 200 %.
+    await openHomeMenu(tester);
+    expect(tester.takeException(), isNull, reason: 'menu');
+    await closeHomeMenu(tester);
     await tester.ensureVisible(find.text('Jugar'));
     await tester.tap(find.text('Jugar'));
     await app.settle(tester);

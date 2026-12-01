@@ -698,4 +698,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String filterActive(String filter) {
     return '$filter (active)';
   }
+
+  @override
+  String get drawerSubtitle => 'Your Pokémon guide, even offline';
+
+  @override
+  String get drawerCatalogHint => 'Explore, search and filter';
+
+  @override
+  String get drawerFavoritesHint => 'Your saved Pokémon';
+
+  @override
+  String get drawerTriviaHint => 'Who\'s that Pokémon?';
+
+  @override
+  String get drawerFooter => 'Data from PokeAPI · stored on your phone';
 }

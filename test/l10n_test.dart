@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/app/language_menu.dart';
 import 'package:pokedex/app/locale_controller.dart';
 import 'package:pokedex/core/database/local_settings_repository.dart';
@@ -71,7 +72,7 @@ void main() {
     // "Pokémon" se escribe igual en ambos idiomas: se mira "Favoritos".
     // Si el menu ya estaba abierto (tras cambiar idioma) se deja abierto.
     Future<void> expectNav(WidgetTester tester, String label) async {
-      final wasOpen = find.byType(NavigationDrawer).evaluate().isNotEmpty;
+      final wasOpen = find.byType(HomeDrawer).evaluate().isNotEmpty;
       if (!wasOpen) await openHomeMenu(tester);
       expect(drawerItem(label), findsOneWidget);
       if (!wasOpen) {

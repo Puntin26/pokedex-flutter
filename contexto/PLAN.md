@@ -114,6 +114,8 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
 - [x] 7.4c Catalogo rediseñado: menu lateral (Pokémon/Favoritos/Trivia), tarjetas del color
       del tipo con imagen que sobresale, filtros en hojas inferiores e indicador compacto
       (siempre visible por IND-01/04) (RF-CAT-03/06/07, RF-FIL-01..03).
+- [x] 7.4d Menu lateral con encabezado Pokedex y barra superior con el color de cada
+      seccion (Favoritos, Trivia) (RF-COM-06, RNF-ACC).
 - [ ] (Rec) 7.5 Mapa ilustrado de regiones (RF-COM-07) — solo si sobra tiempo.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).
 

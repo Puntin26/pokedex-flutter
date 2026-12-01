@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/home_app_bar.dart';
 import '../../../app/home_shell.dart';
 import '../../../l10n/l10n.dart';
 import '../../pokemon/presentation/detail_labels.dart' show displayName;
@@ -85,10 +86,7 @@ class TriviaPage extends ConsumerWidget {
       ),
     };
     return Scaffold(
-      appBar: AppBar(
-        leading: const HomeMenuButton(),
-        title: Text(l10n.triviaTitle),
-      ),
+      appBar: HomeAppBar(tab: HomeTab.trivia, title: l10n.triviaTitle),
       body: SafeArea(child: ReadableWidth(maxWidth: 640, child: body)),
     );
   }
