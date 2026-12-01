@@ -448,8 +448,8 @@ class _QuestionView extends StatelessWidget {
 }
 
 /// Panel fijo abajo con el resultado de la pregunta y "Siguiente": sube al
-/// responder y siempre se ve sin desplazar. Con texto muy grande se desplaza
-/// por dentro en vez de tapar toda la pregunta.
+/// responder y el boton siempre se ve sin desplazar. Si la pantalla es muy
+/// baja (telefono acostado, texto grande), solo el mensaje se desplaza.
 class _AnswerPanel extends StatelessWidget {
   const _AnswerPanel({
     required this.feedback,
@@ -482,11 +482,17 @@ class _AnswerPanel extends StatelessWidget {
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxHeight),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [feedback, const SizedBox(height: 12), next],
+              children: [
+                // Solo el mensaje se desplaza si no cabe; el boton nunca.
+                Flexible(child: SingleChildScrollView(child: feedback)),
+                const SizedBox(height: 12),
+                next,
+              ],
             ),
           ),
         ),
