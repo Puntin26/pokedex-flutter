@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/connection_indicator.dart';
 import 'package:pokedex/app/home_shell.dart';
 import 'package:pokedex/app/language_menu.dart';
 import 'package:pokedex/app/locale_controller.dart';
@@ -88,6 +89,10 @@ void main() {
       await expectNav(tester, 'Favorites');
       expect(find.text('No Pokémon saved yet.'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
+      // El detalle del indicador esta en su hoja.
+      await tester.tap(find.byType(ConnectionIndicator).hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text('Connection status'), findsOneWidget);
       expect(find.text('No saved data'), findsOneWidget);
     });
 

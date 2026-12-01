@@ -3,12 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/clock_provider.dart';
 import '../../../app/favorites_dependencies.dart';
+import '../../pokemon/presentation/catalog_query_controller.dart';
 import '../domain/favorite.dart';
+import '../domain/favorites_repository.dart';
 
 final favoritesProvider = StreamProvider<List<Favorite>>(
   (ref) => ref.watch(favoritesRepositoryProvider).watchFavorites(),
   retry: (retryCount, error) => null,
 );
+
+const favoritesQuerySettingKey = 'favorites.query';
+
+/// Busqueda, filtros y orden de Favoritos: propios, no los del catalogo, y
+/// guardados entre sesiones como los del catalogo (RF-FIL-04).
+final favoritesQueryProvider = CatalogQueryProvider(
+  () => CatalogQueryController(
+    favoritesQuerySettingKey,
+    initial: defaultFavoritesQuery,
+  ),
+);
+
+/// Favoritos con la consulta aplicada en SQLite. [favoritesProvider] sigue
+/// siendo la lista completa (contador del menu, "aun no hay favoritos").
+final filteredFavoritesProvider = StreamProvider<List<Favorite>>((ref) async* {
+  final query = await ref.watch(favoritesQueryProvider.future);
+  yield* ref.watch(favoritesRepositoryProvider).watchFavorites(query: query);
+}, retry: (retryCount, error) => null);
 
 final favoriteIdsProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(favoritesRepositoryProvider).watchFavoriteIds(),

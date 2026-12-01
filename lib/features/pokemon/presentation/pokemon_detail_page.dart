@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/connection_indicator.dart';
 import '../../../app/share_provider.dart';
 import '../../../core/domain/sync_failure.dart';
 import '../../../l10n/l10n.dart';
@@ -88,6 +89,7 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage>
             ? AppBar(
                 backgroundColor: background,
                 title: Text(context.l10n.pokemonFallbackTitle),
+                bottom: const ConnectionIndicatorBar(onColor: true),
               )
             : null,
         body: switch (detail) {
@@ -124,6 +126,8 @@ class _PokemonDetailPageState extends ConsumerState<PokemonDetailPage>
             backgroundColor: background,
             surfaceTintColor: const Color(0x00000000),
             scrolledUnderElevation: 0,
+            // Indicador de conexion fijo bajo la barra (IND-01).
+            bottom: const ConnectionIndicatorBar(onColor: true),
             actions: [
               IconButton(
                 tooltip: l10n.pokemonCardOpen,

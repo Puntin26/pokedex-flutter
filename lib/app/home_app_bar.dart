@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/pokemon/presentation/pokeball_pattern.dart';
+import 'connection_indicator.dart';
 import 'home_shell.dart';
 import 'theme.dart';
 
@@ -24,15 +25,25 @@ IconData homeTabIcon(HomeTab tab) => switch (tab) {
 /// Barra superior de una seccion: degradado de su color, Pokebola tenue,
 /// icono y titulo en negrita, con esquinas inferiores redondeadas.
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomeAppBar({super.key, required this.tab, required this.title});
+  const HomeAppBar({
+    super.key,
+    required this.tab,
+    required this.title,
+    this.actions = const [],
+  });
 
   final HomeTab tab;
   final String title;
 
+  /// Botones a la derecha (en blanco sobre el color).
+  final List<Widget> actions;
+
   static const _height = 68.0;
+  static const _indicator = ConnectionIndicatorBar(onColor: true);
 
   @override
-  Size get preferredSize => const Size.fromHeight(_height);
+  Size get preferredSize =>
+      Size.fromHeight(_height + _indicator.preferredSize.height);
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +97,9 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ],
         ),
       ),
+      actions: actions,
+      // Indicador de conexion dentro de la barra de color (IND-01).
+      bottom: _indicator,
       titleSpacing: 4,
       title: Row(
         children: [

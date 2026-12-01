@@ -248,9 +248,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Ruta de prueba'), findsOneWidget);
-      expect(find.text('Offline'), findsOneWidget);
       navigator.pop();
       await tester.pumpAndSettle();
+      // De vuelta en el catalogo, el indicador sigue en su lugar (IND-01).
+      expect(find.text('Offline'), findsOneWidget);
       useLocale(tester);
       await tester.pumpWidget(
         UncontrolledProviderScope(

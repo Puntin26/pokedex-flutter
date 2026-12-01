@@ -14,9 +14,29 @@ const catalogFiltersButtonKey = Key('catalog-filters');
 const catalogAbilityFieldKey = Key('catalog-ability-field');
 const catalogDirectionButtonKey = Key('catalog-direction');
 
-/// Buscador redondeado del catalogo (RF-CAT-03).
+/// Orden del catalogo; Favoritos agrega primero "agregados recientemente".
+const catalogSorts = [
+  CatalogSort.number,
+  CatalogSort.name,
+  CatalogSort.baseStatTotal,
+];
+
+String sortLabel(AppLocalizations l10n, CatalogSort sort) => switch (sort) {
+  CatalogSort.number => l10n.sortNumber,
+  CatalogSort.name => l10n.sortName,
+  CatalogSort.baseStatTotal => l10n.sortBaseTotal,
+  CatalogSort.favoritedAt => l10n.sortFavoritedAt,
+};
+
+/// Buscador redondeado de una lista (RF-CAT-03); [queryProvider] dice si
+/// busca en el catalogo o en los favoritos.
 class CatalogSearchField extends ConsumerStatefulWidget {
-  const CatalogSearchField({super.key});
+  const CatalogSearchField({super.key, required this.queryProvider, this.hint});
+
+  final CatalogQueryProvider queryProvider;
+
+  /// Texto de ayuda; por defecto, el del catalogo.
+  final String? hint;
 
   @override
   ConsumerState<CatalogSearchField> createState() => _CatalogSearchFieldState();
@@ -30,7 +50,7 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
     super.initState();
     // La pagina solo crea el campo cuando la consulta ya se restauro.
     _search = TextEditingController(
-      text: ref.read(catalogQueryProvider).requireValue.search,
+      text: ref.read(widget.queryProvider).requireValue.search,
     )..addListener(() => setState(() {}));
   }
 
@@ -43,7 +63,7 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
   @override
   Widget build(BuildContext context) {
     // "Limpiar filtros" se pulsa fuera de este widget: vacia tambien el campo.
-    ref.listen(catalogQueryProvider, (previous, next) {
+    ref.listen(widget.queryProvider, (previous, next) {
       final search = next.value?.search;
       if (search != null &&
           search.isEmpty &&
@@ -52,7 +72,7 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
         _search.clear();
       }
     });
-    final controller = ref.read(catalogQueryProvider.notifier);
+    final controller = ref.read(widget.queryProvider.notifier);
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     // Gris claro de la referencia en tema claro; en oscuro, el contenedor.
@@ -65,7 +85,7 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
       onChanged: controller.updateSearch,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: l10n.catalogSearchHint,
+        hintText: widget.hint ?? l10n.catalogSearchHint,
         hintStyle: TextStyle(color: scheme.onSurfaceVariant),
         filled: true,
         fillColor: fill,
@@ -93,11 +113,22 @@ class _CatalogSearchFieldState extends ConsumerState<CatalogSearchField> {
 /// Generaciones, orden y filtros (RF-FIL-01..03): cada icono abre su hoja.
 /// Un punto en el icono avisa que ese filtro esta activo.
 class CatalogActions extends ConsumerWidget {
-  const CatalogActions({super.key});
+  const CatalogActions({
+    super.key,
+    required this.queryProvider,
+    this.sorts = catalogSorts,
+    this.iconColor,
+  });
+
+  final CatalogQueryProvider queryProvider;
+  final List<CatalogSort> sorts;
+
+  /// Color de iconos y del punto de "activo" (blanco sobre una barra de color).
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = ref.watch(catalogQueryProvider).value;
+    final query = ref.watch(queryProvider).value;
     final l10n = context.l10n;
     Widget action({
       required Key key,
@@ -110,9 +141,11 @@ class CatalogActions extends ConsumerWidget {
       return IconButton(
         key: key,
         tooltip: label,
+        color: iconColor,
         icon: Badge(
           isLabelVisible: active,
           smallSize: 8,
+          backgroundColor: iconColor,
           child: Icon(icon, semanticLabel: semantic),
         ),
         onPressed: query == null
@@ -135,21 +168,21 @@ class CatalogActions extends ConsumerWidget {
           icon: Icons.apps,
           label: l10n.filterGeneration,
           active: query?.generationId != null,
-          sheet: (_) => const _GenerationSheet(),
+          sheet: (_) => _GenerationSheet(queryProvider),
         ),
         action(
           key: catalogSortButtonKey,
           icon: Icons.swap_vert,
           label: l10n.sortBy,
           active: false,
-          sheet: (_) => const _SortSheet(),
+          sheet: (_) => _SortSheet(queryProvider, sorts),
         ),
         action(
           key: catalogFiltersButtonKey,
           icon: Icons.tune,
           label: l10n.filters,
           active: query?.typeId != null || query?.abilityId != null,
-          sheet: (_) => const _FiltersSheet(),
+          sheet: (_) => _FiltersSheet(queryProvider),
         ),
       ],
     );
@@ -216,15 +249,17 @@ class _Option extends StatelessWidget {
 }
 
 class _GenerationSheet extends ConsumerWidget {
-  const _GenerationSheet();
+  const _GenerationSheet(this.queryProvider);
+
+  final CatalogQueryProvider queryProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = ref.watch(catalogQueryProvider).requireValue;
+    final query = ref.watch(queryProvider).requireValue;
     final generations = ref.watch(catalogGenerationsProvider).value ?? const [];
     final l10n = context.l10n;
     void choose(int? id) {
-      ref.read(catalogQueryProvider.notifier).setGeneration(id);
+      ref.read(queryProvider.notifier).setGeneration(id);
       Navigator.of(context).pop();
     }
 
@@ -252,12 +287,15 @@ class _GenerationSheet extends ConsumerWidget {
 }
 
 class _SortSheet extends ConsumerWidget {
-  const _SortSheet();
+  const _SortSheet(this.queryProvider, this.sorts);
+
+  final CatalogQueryProvider queryProvider;
+  final List<CatalogSort> sorts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = ref.watch(catalogQueryProvider).requireValue;
-    final controller = ref.read(catalogQueryProvider.notifier);
+    final query = ref.watch(queryProvider).requireValue;
+    final controller = ref.read(queryProvider.notifier);
     final l10n = context.l10n;
     final directionLabel = query.descending
         ? l10n.sortDescending
@@ -265,13 +303,9 @@ class _SortSheet extends ConsumerWidget {
     return _Sheet(
       title: l10n.sortBy,
       children: [
-        for (final (sort, label) in [
-          (CatalogSort.number, l10n.sortNumber),
-          (CatalogSort.name, l10n.sortName),
-          (CatalogSort.baseStatTotal, l10n.sortBaseTotal),
-        ])
+        for (final sort in sorts)
           _Option(
-            label: label,
+            label: sortLabel(l10n, sort),
             selected: query.sort == sort,
             onTap: () => controller.setSort(sort),
           ),
@@ -293,12 +327,14 @@ class _SortSheet extends ConsumerWidget {
 }
 
 class _FiltersSheet extends ConsumerWidget {
-  const _FiltersSheet();
+  const _FiltersSheet(this.queryProvider);
+
+  final CatalogQueryProvider queryProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = ref.watch(catalogQueryProvider).requireValue;
-    final controller = ref.read(catalogQueryProvider.notifier);
+    final query = ref.watch(queryProvider).requireValue;
+    final controller = ref.read(queryProvider.notifier);
     final types = ref.watch(catalogTypesProvider).value ?? const [];
     final abilities = ref.watch(catalogAbilitiesProvider).value ?? const [];
     final l10n = context.l10n;

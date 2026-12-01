@@ -12,23 +12,33 @@ import '../domain/pokemon.dart';
 const searchDebounce = Duration(milliseconds: 400);
 const catalogQuerySettingKey = 'catalog.query';
 
-/// Consulta activa del catalogo, guardada entre sesiones (RF-FIL-04).
-/// Se restaura antes de mostrar la lista para no saltar de "todo" a "filtrado".
-/// La busqueda espera [searchDebounce]; tipo, generacion y orden van al instante.
+/// Consulta activa de una lista (catalogo o favoritos), guardada entre
+/// sesiones bajo [settingKey] (RF-FIL-04). Se restaura antes de mostrar la
+/// lista para no saltar de "todo" a "filtrado". La busqueda espera
+/// [searchDebounce]; tipo, generacion y orden van al instante.
 class CatalogQueryController extends AsyncNotifier<CatalogQuery> {
+  CatalogQueryController(
+    this.settingKey, {
+    this.initial = const CatalogQuery(),
+  });
+
+  final String settingKey;
+
+  /// Consulta sin filtros ni orden guardado (favoritos: los mas recientes).
+  final CatalogQuery initial;
+
   Timer? _searchTimer;
 
   @override
   Future<CatalogQuery> build() async {
     ref.onDispose(() => _searchTimer?.cancel());
     try {
-      return CatalogQuery.decode(
-        await ref.read(settingsRepositoryProvider).read(catalogQuerySettingKey),
-      );
+      final raw = await ref.read(settingsRepositoryProvider).read(settingKey);
+      return raw == null ? initial : CatalogQuery.decode(raw);
     } catch (error) {
       // Una preferencia ilegible no debe impedir ver el catalogo.
       debugPrint('[ajustes] No se pudo leer la consulta guardada: $error');
-      return const CatalogQuery();
+      return initial;
     }
   }
 
@@ -55,8 +65,12 @@ class CatalogQueryController extends AsyncNotifier<CatalogQuery> {
   void setAbility(int? abilityId) =>
       _update((query) => query.copyWith(abilityId: abilityId));
 
-  void setSort(CatalogSort sort) =>
-      _update((query) => query.copyWith(sort: sort));
+  /// Cada orden empieza en su sentido natural: lo mas reciente primero para
+  /// "agregados recientemente", de menor a mayor para el resto.
+  void setSort(CatalogSort sort) => _update(
+    (query) =>
+        query.copyWith(sort: sort, descending: sort == CatalogSort.favoritedAt),
+  );
 
   void toggleDescending() =>
       _update((query) => query.copyWith(descending: !query.descending));
@@ -83,7 +97,7 @@ class CatalogQueryController extends AsyncNotifier<CatalogQuery> {
     try {
       await ref
           .read(settingsRepositoryProvider)
-          .write(catalogQuerySettingKey, query.encode());
+          .write(settingKey, query.encode());
     } catch (error) {
       // Los filtros siguen funcionando en esta sesion; solo no se recordaran.
       debugPrint('[ajustes] No se pudo guardar la consulta: $error');
@@ -91,10 +105,12 @@ class CatalogQueryController extends AsyncNotifier<CatalogQuery> {
   }
 }
 
-final catalogQueryProvider =
-    AsyncNotifierProvider<CatalogQueryController, CatalogQuery>(
-      CatalogQueryController.new,
-    );
+typedef CatalogQueryProvider =
+    AsyncNotifierProvider<CatalogQueryController, CatalogQuery>;
+
+final catalogQueryProvider = CatalogQueryProvider(
+  () => CatalogQueryController(catalogQuerySettingKey),
+);
 
 // Opciones de los menus; salen de SQLite, asi funcionan offline.
 final catalogTypesProvider = StreamProvider<List<PokemonType>>(
