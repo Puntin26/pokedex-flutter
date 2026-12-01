@@ -208,5 +208,7 @@
   "triviaReveal": "It's {name}!",
   "sortFavoritedAt": "Recently added",
   "favoritesSearchHint": "Search your favorites",
-  "favoritesNoResults": "No favorite matches the search or filters."
+  "favoritesNoResults": "No favorite matches the search or filters.",
+  "connectionDetailsTitle": "Connection status",
+  "connectionDetailsHint": "Show connection details"
 }

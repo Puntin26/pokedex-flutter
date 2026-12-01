@@ -758,4 +758,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoritesNoResults => 'No favorite matches the search or filters.';
+
+  @override
+  String get connectionDetailsTitle => 'Connection status';
+
+  @override
+  String get connectionDetailsHint => 'Show connection details';
 }

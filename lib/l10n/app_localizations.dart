@@ -1351,6 +1351,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ningún favorito coincide con la búsqueda o los filtros.'**
   String get favoritesNoResults;
+
+  /// No description provided for @connectionDetailsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de la conexión'**
+  String get connectionDetailsTitle;
+
+  /// No description provided for @connectionDetailsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver detalles de la conexión'**
+  String get connectionDetailsHint;
 }
 
 class _AppLocalizationsDelegate

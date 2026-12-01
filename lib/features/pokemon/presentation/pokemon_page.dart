@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/connection_indicator.dart';
 import '../../../app/home_shell.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
@@ -85,6 +86,8 @@ class PokemonPage extends ConsumerWidget {
                     ],
                   ),
                 ),
+                // Fijo bajo la barra, como en las demas pantallas (IND-01).
+                const ConnectionIndicatorBar(),
                 Expanded(
                   child: _catalogBody(
                     l10n,

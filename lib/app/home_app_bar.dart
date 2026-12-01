@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/pokemon/presentation/pokeball_pattern.dart';
+import 'connection_indicator.dart';
 import 'home_shell.dart';
 import 'theme.dart';
 
@@ -38,9 +39,11 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
 
   static const _height = 68.0;
+  static const _indicator = ConnectionIndicatorBar(onColor: true);
 
   @override
-  Size get preferredSize => const Size.fromHeight(_height);
+  Size get preferredSize =>
+      Size.fromHeight(_height + _indicator.preferredSize.height);
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +98,8 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: actions,
+      // Indicador de conexion dentro de la barra de color (IND-01).
+      bottom: _indicator,
       titleSpacing: 4,
       title: Row(
         children: [

@@ -110,6 +110,10 @@ void main() {
         // El menu se cierra al elegir y el indicador sigue a la vista.
         expect(find.byType(HomeDrawer), findsNothing);
         expect(find.byType(ConnectionIndicator), findsOneWidget);
+        // Arriba a la izquierda, bajo la barra, en todas (IND-01).
+        final position = tester.getTopLeft(find.byType(ConnectionIndicator));
+        expect(position.dx, lessThan(24), reason: label);
+        expect(position.dy, lessThan(160), reason: label);
       }
     });
 

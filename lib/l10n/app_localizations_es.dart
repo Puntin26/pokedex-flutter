@@ -765,4 +765,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get favoritesNoResults =>
       'Ningún favorito coincide con la búsqueda o los filtros.';
+
+  @override
+  String get connectionDetailsTitle => 'Estado de la conexión';
+
+  @override
+  String get connectionDetailsHint => 'Ver detalles de la conexión';
 }
