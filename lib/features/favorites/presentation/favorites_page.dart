@@ -17,7 +17,10 @@ class FavoritesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.navFavorites)),
+      appBar: AppBar(
+        leading: const HomeMenuButton(),
+        title: Text(context.l10n.navFavorites),
+      ),
       body: const SafeArea(child: FavoritesPageBody()),
     );
   }

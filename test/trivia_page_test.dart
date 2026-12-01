@@ -15,6 +15,7 @@ import 'package:pokedex/features/trivia/domain/trivia_repository.dart';
 import 'package:pokedex/features/trivia/domain/trivia_result.dart';
 import 'package:pokedex/features/trivia/presentation/trivia_controller.dart';
 
+import 'support/home_navigation.dart';
 import 'support/app_harness.dart';
 
 Pokemon withImage(int id) => Pokemon(
@@ -63,13 +64,7 @@ void main() {
         triviaGeneratorProvider.overrideWithValue(TriviaGenerator(Random(1))),
       ],
     );
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Trivia'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await goToHomeTab(tester, 'Trivia');
   }
 
   Future<void> play(WidgetTester tester) async {
@@ -111,13 +106,7 @@ void main() {
 
     // Mientras mira el catalogo se guardan las imagenes que faltaban.
     await seedWithImages(tester, 20);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Trivia'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await goToHomeTab(tester, 'Trivia');
 
     expect(find.textContaining('hay 5'), findsNothing);
     await play(tester);

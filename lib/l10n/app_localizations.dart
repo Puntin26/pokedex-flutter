@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @navCatalog.
   ///
   /// In es, this message translates to:
-  /// **'Catálogo'**
+  /// **'Pokémon'**
   String get navCatalog;
 
   /// No description provided for @navFavorites.
@@ -1231,6 +1231,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'VEL'**
   String get statShortSpeed;
+
+  /// No description provided for @catalogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca Pokémon por nombre y usa los filtros para afinar la lista.'**
+  String get catalogSubtitle;
+
+  /// No description provided for @catalogSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué Pokémon buscas?'**
+  String get catalogSearchHint;
+
+  /// No description provided for @filters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get filters;
+
+  /// No description provided for @filterActive.
+  ///
+  /// In es, this message translates to:
+  /// **'{filter} (activo)'**
+  String filterActive(String filter);
 }
 
 class _AppLocalizationsDelegate

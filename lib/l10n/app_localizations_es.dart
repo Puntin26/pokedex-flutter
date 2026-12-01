@@ -13,7 +13,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Pokédex';
 
   @override
-  String get navCatalog => 'Catálogo';
+  String get navCatalog => 'Pokémon';
 
   @override
   String get navFavorites => 'Favoritos';
@@ -689,4 +689,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statShortSpeed => 'VEL';
+
+  @override
+  String get catalogSubtitle =>
+      'Busca Pokémon por nombre y usa los filtros para afinar la lista.';
+
+  @override
+  String get catalogSearchHint => '¿Qué Pokémon buscas?';
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String filterActive(String filter) {
+    return '$filter (activo)';
+  }
 }

@@ -1,7 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Pokédex",
-  "navCatalog": "Catalog",
+  "navCatalog": "Pokémon",
   "navFavorites": "Favorites",
   "navTrivia": "Trivia",
   "languageMenu": "Language",
@@ -188,5 +188,9 @@
   "statShortDefense": "DEF",
   "statShortSpecialAttack": "S.ATK",
   "statShortSpecialDefense": "S.DEF",
-  "statShortSpeed": "SPD"
+  "statShortSpeed": "SPD",
+  "catalogSubtitle": "Search for Pokémon by name and use the filters to narrow the list.",
+  "catalogSearchHint": "What Pokémon are you looking for?",
+  "filters": "Filters",
+  "filterActive": "{filter} (active)"
 }

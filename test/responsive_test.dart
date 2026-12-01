@@ -25,7 +25,10 @@ void main() {
     ]);
 
     Rect cardRect(WidgetTester tester, String name) => tester.getRect(
-      find.ancestor(of: find.text(name), matching: find.byType(PokemonCard)),
+      find.ancestor(
+        of: find.text(name.replaceFirst('pokemon-', 'Pokemon ')),
+        matching: find.byType(PokemonCard),
+      ),
     );
 
     testWidgets('En telefono una tarjeta por fila a todo el ancho', (
@@ -61,8 +64,8 @@ void main() {
       await seed(tester, 300);
       await app.mount(tester, width: 1200);
 
-      expect(find.text('pokemon-1'), findsOneWidget);
-      expect(find.text('pokemon-300'), findsNothing);
+      expect(find.text('Pokemon 1'), findsOneWidget);
+      expect(find.text('Pokemon 300'), findsNothing);
       expect(find.byType(PokemonCard).evaluate().length, lessThan(100));
     });
 
@@ -82,7 +85,7 @@ void main() {
     testWidgets('El detalle no se estira en pantallas anchas', (tester) async {
       await seed(tester, 1);
       await app.mount(tester, width: 1400);
-      await tester.tap(find.text('pokemon-1'));
+      await tester.tap(find.text('Pokemon 1'));
       await tester.pumpAndSettle();
       await app.settle(tester);
 

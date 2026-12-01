@@ -85,7 +85,10 @@ class TriviaPage extends ConsumerWidget {
       ),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.triviaTitle)),
+      appBar: AppBar(
+        leading: const HomeMenuButton(),
+        title: Text(l10n.triviaTitle),
+      ),
       body: SafeArea(child: ReadableWidth(maxWidth: 640, child: body)),
     );
   }

@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
 import '../../../l10n/l10n.dart';
 import '../domain/pokemon.dart';
+import 'detail_labels.dart';
+import 'pokeball_pattern.dart';
 import 'pokemon_image.dart';
 import 'type_chip.dart';
 
+const _white = Color(0xFFFFFFFF);
+
+/// Tarjeta horizontal del color del tipo principal: numero, nombre y tipos a
+/// la izquierda; la imagen a la derecha sobresale por el borde superior.
 class PokemonCard extends StatelessWidget {
   const PokemonCard({
     super.key,
@@ -15,61 +22,131 @@ class PokemonCard extends StatelessWidget {
   });
 
   final Pokemon pokemon;
-  // Accion al final de la tarjeta (el corazon); la compone quien la usa.
+  // Accion en la esquina de la tarjeta (el corazon); la compone quien la usa.
   final Widget? trailing;
   // Abre el detalle; la imagen vuela con Hero si hay etiqueta (RF-COM-02).
   final VoidCallback? onTap;
   final Object? heroTag;
 
+  // Cuanto sobresale la imagen por encima de la tarjeta.
+  static const _overhang = 18.0;
+  static const _imageSize = 108.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final image = SizedBox(width: 88, height: 88, child: _image(l10n));
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              heroTag == null ? image : Hero(tag: heroTag!, child: image),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('#${pokemon.nationalNumber}'),
-                    Text(
-                      pokemon.name,
-                      style: Theme.of(context).textTheme.titleMedium,
+    final background = immersiveTypeColor(
+      pokemon.types.isEmpty ? null : pokemon.types.first.type.name,
+    );
+    final text = Theme.of(context).textTheme;
+    final image = SizedBox.square(dimension: _imageSize, child: _image(l10n));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, _overhang + 6, 8, 6),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: background,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: InkWell(
+              onTap: onTap,
+              child: Stack(
+                children: [
+                  Positioned(
+                    right: -24,
+                    bottom: -30,
+                    child: PokeballSilhouette(
+                      size: 140,
+                      color: _white.withValues(alpha: 0.12),
                     ),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        for (final type in pokemon.types)
-                          TypeChip(type: type.type),
-                      ],
+                  ),
+                  Positioned(
+                    right: _imageSize + 8,
+                    top: 8,
+                    child: DotPattern(color: _white.withValues(alpha: 0.15)),
+                  ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: _imageSize - _overhang + 12,
                     ),
-                  ],
-                ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        _imageSize + 8,
+                        12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            pokedexNumber(pokemon.nationalNumber),
+                            style: text.labelLarge?.copyWith(
+                              color: _white.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            displayName(pokemon.name),
+                            style: text.headlineSmall?.copyWith(
+                              color: _white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (final slot in pokemon.types)
+                                TypeBadge(type: slot.type),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              ?trailing,
-            ],
+            ),
           ),
-        ),
+          // Sobre la tarjeta pero sin tapar el toque: lo recibe el InkWell.
+          Positioned(
+            right: 8,
+            top: -_overhang,
+            child: IgnorePointer(
+              child: heroTag == null
+                  ? image
+                  : Hero(tag: heroTag!, child: image),
+            ),
+          ),
+          if (trailing != null)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: IconTheme(
+                data: const IconThemeData(color: _white),
+                child: trailing!,
+              ),
+            ),
+        ],
       ),
     );
   }
 
   Widget _image(AppLocalizations l10n) => PokemonImage(
     url: pokemon.imageUrl,
-    cacheWidth: 176,
+    cacheWidth: (_imageSize * 2).round(),
     semanticLabel: l10n.imageOf(pokemon.name),
     placeholder: Center(
       child: Icon(
         Icons.image_outlined,
         size: 32,
+        color: _white.withValues(alpha: 0.85),
         semanticLabel: l10n.loadingImage,
       ),
     ),
@@ -83,8 +160,12 @@ class PokemonCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.image_not_supported_outlined, size: 32),
-            Text(l10n.missingImage),
+            const Icon(
+              Icons.image_not_supported_outlined,
+              size: 32,
+              color: _white,
+            ),
+            Text(l10n.missingImage, style: const TextStyle(color: _white)),
           ],
         ),
       ),

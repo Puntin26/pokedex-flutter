@@ -16,37 +16,41 @@ class ResponsiveCardList extends StatelessWidget {
     super.key,
     required this.itemCount,
     required this.itemBuilder,
+    this.header,
   });
 
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
+  // Va arriba de las tarjetas y se desplaza con ellas (titulo, buscador).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
+    final header = this.header;
+    final offset = header == null ? 0 : 1;
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = cardColumnsFor(constraints.maxWidth);
-        if (columns == 1) {
-          return ListView.builder(
-            padding: const EdgeInsets.all(8),
-            itemCount: itemCount,
-            itemBuilder: itemBuilder,
-          );
-        }
+        final rows = (itemCount / columns).ceil();
         return ListView.builder(
           padding: const EdgeInsets.all(8),
-          itemCount: (itemCount / columns).ceil(),
-          itemBuilder: (context, row) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var column = 0; column < columns; column++)
-                Expanded(
-                  child: row * columns + column < itemCount
-                      ? itemBuilder(context, row * columns + column)
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
+          itemCount: rows + offset,
+          itemBuilder: (context, index) {
+            if (header != null && index == 0) return header;
+            final row = index - offset;
+            if (columns == 1) return itemBuilder(context, row);
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var column = 0; column < columns; column++)
+                  Expanded(
+                    child: row * columns + column < itemCount
+                        ? itemBuilder(context, row * columns + column)
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            );
+          },
         );
       },
     );

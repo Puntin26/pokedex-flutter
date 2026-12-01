@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/image_dependencies.dart';
 import 'package:pokedex/features/pokemon/domain/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/pokemon_card.dart';
+import 'package:pokedex/features/pokemon/presentation/type_chip.dart';
 
 import 'support/fake_image_store.dart';
 import 'support/l10n.dart';
@@ -126,9 +127,11 @@ void main() {
         ),
       ),
     );
-    expect(find.text('#1'), findsOneWidget);
+    expect(find.text('#001'), findsOneWidget);
     expect(find.text('#10001'), findsNothing);
-    expect(find.text('bulbasaur'), findsOneWidget);
+    // El tipo lleva icono ademas del nombre.
+    expect(find.byIcon(Icons.eco), findsOneWidget);
+    expect(find.text('Bulbasaur'), findsOneWidget);
     expect(find.text('Planta'), findsOneWidget);
     expect(find.text('Veneno'), findsOneWidget);
     expect(find.text('Sin imagen'), findsOneWidget);
@@ -155,7 +158,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Sin imagen'), findsOneWidget);
-    expect(find.text('bulbasaur'), findsOneWidget);
+    expect(find.text('Bulbasaur'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -183,7 +186,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(Chip), findsOneWidget);
+    expect(find.byType(TypeBadge), findsOneWidget);
     expect(find.text('Planta'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

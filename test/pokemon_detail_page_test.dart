@@ -81,7 +81,8 @@ void main() {
   }
 
   Future<void> openFromCatalog(WidgetTester tester, String name) async {
-    await tester.tap(find.text(name));
+    // La tarjeta muestra el nombre con mayuscula inicial.
+    await tester.tap(find.text(name[0].toUpperCase() + name.substring(1)));
     await navigate(tester);
   }
 

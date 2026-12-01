@@ -1,7 +1,7 @@
 {
   "@@locale": "es",
   "appTitle": "Pokédex",
-  "navCatalog": "Catálogo",
+  "navCatalog": "Pokémon",
   "navFavorites": "Favoritos",
   "navTrivia": "Trivia",
   "languageMenu": "Idioma",
@@ -490,5 +490,10 @@
   "statShortDefense": "DEF",
   "statShortSpecialAttack": "AT.E",
   "statShortSpecialDefense": "DEF.E",
-  "statShortSpeed": "VEL"
+  "statShortSpeed": "VEL",
+  "catalogSubtitle": "Busca Pokémon por nombre y usa los filtros para afinar la lista.",
+  "catalogSearchHint": "¿Qué Pokémon buscas?",
+  "filters": "Filtros",
+  "filterActive": "{filter} (activo)",
+  "@filterActive": {"placeholders": {"filter": {"type": "String"}}}
 }

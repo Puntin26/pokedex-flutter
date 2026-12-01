@@ -44,6 +44,9 @@ class ConnectionIndicator extends ConsumerWidget {
     final simulatingOutage = ref.watch(apiOutageSimulationProvider);
     final simulationLabel = l10n.outageSimulation;
     final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final indicator = Semantics(
       label: [
         label,
@@ -53,40 +56,37 @@ class ConnectionIndicator extends ConsumerWidget {
       ].join('. '),
       liveRegion: true,
       excludeSemantics: true,
+      // Discreto: una linea pequena sobre el fondo, siempre en el mismo lugar
+      // (IND-01). Texto + icono, nunca solo color (IND-05).
+      // Material: el indicador esta fuera de las rutas y da el estilo de texto.
       child: Material(
-        color: theme.colorScheme.surfaceContainerHighest,
+        color: theme.colorScheme.surface,
+        shape: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          // Wrap: con texto grande el detalle baja de linea sin desbordar.
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            runSpacing: 2,
             children: [
-              // Wrap: con texto grande la actividad baja de linea sin desbordar.
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  Icon(icon, size: 20),
-                  Text(label),
-                  if (activity != null) ...[
-                    Icon(activity.$2, size: 18),
-                    Text(activity.$1),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 2),
+              Icon(icon, size: 16),
               Text(
-                detail,
-                style: theme.textTheme.bodySmall,
-                textAlign: TextAlign.center,
+                label,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
+              if (activity != null) ...[
+                Icon(activity.$2, size: 14),
+                Text(activity.$1, style: theme.textTheme.labelMedium),
+              ],
+              Text(detail, style: muted),
               if (simulatingOutage)
                 Text(
                   simulationLabel,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: muted?.copyWith(fontWeight: FontWeight.bold),
                 ),
             ],
           ),
