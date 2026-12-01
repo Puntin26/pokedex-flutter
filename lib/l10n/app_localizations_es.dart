@@ -719,4 +719,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get drawerFooter => 'Datos de PokeAPI · se guardan en tu teléfono';
+
+  @override
+  String get triviaHeadline => '¿Quién es ese Pokémon?';
+
+  @override
+  String triviaRuleQuestions(int count) {
+    return '$count preguntas';
+  }
+
+  @override
+  String triviaRuleTime(int seconds) {
+    return '$seconds s por pregunta';
+  }
+
+  @override
+  String get triviaRuleBonus => 'Bonus por rapidez';
+
+  @override
+  String triviaStreak(int count) {
+    return 'Racha de $count';
+  }
+
+  @override
+  String triviaBestStreak(int count) {
+    return 'Mejor racha: $count';
+  }
+
+  @override
+  String triviaStars(int stars) {
+    return '$stars de 3 estrellas';
+  }
+
+  @override
+  String triviaReveal(String name) {
+    return '¡Es $name!';
+  }
 }

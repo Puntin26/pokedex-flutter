@@ -116,6 +116,8 @@ Objetivo: PA-07, PA-08, PA-09, PA-12, PA-16 (catalogo) demostrables.
       (siempre visible por IND-01/04) (RF-CAT-03/06/07, RF-FIL-01..03).
 - [x] 7.4d Menu lateral con encabezado Pokedex y barra superior con el color de cada
       seccion (Favoritos, Trivia) (RF-COM-06, RNF-ACC).
+- [x] 7.4e Trivia rediseñada: escenario con rayos, reloj circular, opciones A-D, racha y
+      resultado con trofeo y estrellas (RF-TRV-01..04, RNF-ACC).
 - [ ] (Rec) 7.5 Mapa ilustrado de regiones (RF-COM-07) — solo si sobra tiempo.
 - [ ] (Opc) 7.6 Onboarding animado (RF-COM-08).
 

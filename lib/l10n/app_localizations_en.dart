@@ -713,4 +713,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get drawerFooter => 'Data from PokeAPI · stored on your phone';
+
+  @override
+  String get triviaHeadline => 'Who\'s that Pokémon?';
+
+  @override
+  String triviaRuleQuestions(int count) {
+    return '$count questions';
+  }
+
+  @override
+  String triviaRuleTime(int seconds) {
+    return '$seconds s per question';
+  }
+
+  @override
+  String get triviaRuleBonus => 'Speed bonus';
+
+  @override
+  String triviaStreak(int count) {
+    return '$count streak';
+  }
+
+  @override
+  String triviaBestStreak(int count) {
+    return 'Best streak: $count';
+  }
+
+  @override
+  String triviaStars(int stars) {
+    return '$stars of 3 stars';
+  }
+
+  @override
+  String triviaReveal(String name) {
+    return 'It\'s $name!';
+  }
 }

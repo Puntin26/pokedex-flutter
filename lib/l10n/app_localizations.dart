@@ -1285,6 +1285,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Datos de PokeAPI · se guardan en tu teléfono'**
   String get drawerFooter;
+
+  /// No description provided for @triviaHeadline.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién es ese Pokémon?'**
+  String get triviaHeadline;
+
+  /// No description provided for @triviaRuleQuestions.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} preguntas'**
+  String triviaRuleQuestions(int count);
+
+  /// No description provided for @triviaRuleTime.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds} s por pregunta'**
+  String triviaRuleTime(int seconds);
+
+  /// No description provided for @triviaRuleBonus.
+  ///
+  /// In es, this message translates to:
+  /// **'Bonus por rapidez'**
+  String get triviaRuleBonus;
+
+  /// No description provided for @triviaStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha de {count}'**
+  String triviaStreak(int count);
+
+  /// No description provided for @triviaBestStreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor racha: {count}'**
+  String triviaBestStreak(int count);
+
+  /// No description provided for @triviaStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{stars} de 3 estrellas'**
+  String triviaStars(int stars);
+
+  /// No description provided for @triviaReveal.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Es {name}!'**
+  String triviaReveal(String name);
 }
 
 class _AppLocalizationsDelegate

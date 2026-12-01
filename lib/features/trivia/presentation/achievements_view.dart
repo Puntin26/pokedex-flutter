@@ -96,11 +96,12 @@ class _AchievementTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
+        // Dorado como el trofeo; bloqueado, gris con candado.
         backgroundColor: isUnlocked
-            ? colors.primaryContainer
+            ? const Color(0xFFFFD54F)
             : colors.surfaceContainerHighest,
         foregroundColor: isUnlocked
-            ? colors.onPrimaryContainer
+            ? const Color(0xFF5D4037)
             : colors.onSurfaceVariant,
         child: Icon(
           isUnlocked ? achievementIcon(achievement) : Icons.lock_outline,

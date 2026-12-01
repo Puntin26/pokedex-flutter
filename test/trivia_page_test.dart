@@ -142,10 +142,13 @@ void main() {
     );
 
     await tester.pump(const Duration(seconds: 2));
-    await tester.tap(find.text(answerName()));
+    final name = answerName();
+    await tester.tap(find.text(name));
     await tester.pump();
 
     expect(silhouette(), findsNothing);
+    // El Pokemon se revela con su nombre sobre el escenario.
+    expect(find.text('¡Es $name!'), findsOneWidget);
     expect(find.text('¡Correcto! +23 puntos'), findsOneWidget);
     expect(find.text('Puntos: 23'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
@@ -197,12 +200,21 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.tap(find.text(answerName()));
       await tester.pump();
+      // La racha aparece desde el segundo acierto seguido.
+      expect(
+        find.text('Racha de ${i + 1}'),
+        i == 0 ? findsNothing : findsOneWidget,
+      );
       await tester.tap(find.text(i == 9 ? 'Ver resultado' : 'Siguiente'));
       await tester.pump();
     }
 
     expect(find.text('¡Partida terminada!'), findsOneWidget);
-    expect(find.text('250 puntos\nAciertos: 10 de 10'), findsOneWidget);
+    // Puntaje grande, aciertos, mejor racha y 3 estrellas por partida perfecta.
+    expect(find.text('250 puntos'), findsOneWidget);
+    expect(find.text('Aciertos: 10 de 10'), findsOneWidget);
+    expect(find.text('Mejor racha: 10'), findsOneWidget);
+    expect(find.bySemanticsLabel('3 de 3 estrellas'), findsOneWidget);
 
     // Se guarda sola y aparece en el ranking marcada como nueva (RF-TRV-03).
     await app.settle(tester);
